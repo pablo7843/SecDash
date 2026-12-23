@@ -1,4 +1,8 @@
 <div align="center">
+<a href="https://pcliment.is-a.dev/"><img src=".github/banner.svg" alt="SecDash: radar de threat intelligence que analiza IPs, dominios, URLs y hashes" width="100%"></a>
+</div>
+
+<div align="center">
 
 # 🛡️ SecDash
 
@@ -9,12 +13,13 @@
 [![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
 [![VirusTotal](https://img.shields.io/badge/VirusTotal-394EFF?style=for-the-badge&logo=virustotal&logoColor=white)](https://www.virustotal.com/)
 [![AbuseIPDB](https://img.shields.io/badge/AbuseIPDB-CC0000?style=for-the-badge&logoColor=white)](https://www.abuseipdb.com/)
-[![Status](https://img.shields.io/badge/Status-Live-00FF41?style=for-the-badge)]()
 [![i18n](https://img.shields.io/badge/i18n-ES%20%7C%20EN-blue?style=for-the-badge)]()
 
 **Dashboard de threat intelligence con interfaz web. Analiza IPs, dominios, URLs y hashes de archivo contra VirusTotal (70+ motores) y AbuseIPDB en tiempo real.**
 
-[🚀 Demo](#) · [🐛 Reportar Bug](https://github.com/pablo7843/secdash/issues)
+> Las funciones marcadas con ★ son extras destacadas.
+
+[🐛 Reportar Bug](https://github.com/pablo7843/secdash/issues)
 
 </div>
 
@@ -101,6 +106,12 @@ Browser → http://localhost:3000
 ### Prerrequisitos
 - Node.js 18+ **o** Docker
 - API keys gratuitas de [VirusTotal](https://www.virustotal.com/gui/join-us) y [AbuseIPDB](https://www.abuseipdb.com/register)
+
+```bash
+# Clonar el repositorio
+git clone https://github.com/pablo7843/secdash.git
+cd secdash
+```
 
 ### 1 · Configurar variables de entorno
 
@@ -247,7 +258,7 @@ secdash/
 
 **Pablo Climent**
 
-[![Portfolio](https://img.shields.io/badge/Portfolio-0d1117?style=flat-square&logo=vercel&logoColor=00ff41)](https://portfolio-pablo-five.vercel.app/es/)
+[![Portfolio](https://img.shields.io/badge/Portfolio-0d1117?style=flat-square&logo=vercel&logoColor=00ff41)](https://pcliment.is-a.dev/)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/pabloclimentsanfelix)
 [![GitHub](https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/pablo7843)
 
