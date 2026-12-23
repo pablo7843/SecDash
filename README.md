@@ -133,6 +133,8 @@ npm install && npm start
 # Abre http://localhost:3000
 ```
 
+Los tests se lanzan con `npm test`; no necesitan claves ni salen a internet.
+
 ### 2b · Con Docker
 
 ```powershell
@@ -227,6 +229,8 @@ secdash/
 │   │   └── abuseipdb.js    # Rutas /api/abuseipdb/*
 │   └── utils/
 │       └── cache.js        # Cache in-memory con TTL  ★
+├── test/
+│   └── api.test.js         # Tests de la API (node:test)
 ├── .env                    # API keys (no incluir en git)
 ├── .env.example            # Plantilla de variables de entorno
 ├── .gitignore
