@@ -43,7 +43,7 @@ router.get('/domain/:domain', async (req, res) => {
   const { domain } = req.params;
   const clean = domain.replace(/^https?:\/\//,'').split('/')[0];
 
-  if (!clean || clean.length < 3) {
+  if (!/^[\p{L}\p{N}_-]+(\.[\p{L}\p{N}_-]+)+\.?$/u.test(clean)) {
     return res.status(400).json({ error: 'Dominio inválido.' });
   }
 
@@ -52,7 +52,7 @@ router.get('/domain/:domain', async (req, res) => {
   if (cached) return res.json(cached);
 
   try {
-    const { data } = await vtClient.get(`/domains/${clean}`);
+    const { data } = await vtClient.get(`/domains/${encodeURIComponent(clean)}`);
     cache.set(key, data);
     res.json(data);
   } catch (err) {
@@ -81,6 +81,12 @@ router.post('/url', async (req, res) => {
 // ── GET /api/virustotal/analysis/:id ─────────────────
 router.get('/analysis/:id', async (req, res) => {
   const { id } = req.params;
+
+  // Sin esto, un id como "../users/x" llegaría a otra ruta de VirusTotal con nuestra key
+  if (!/^[\w=-]+$/.test(id)) {
+    return res.status(400).json({ error: 'Id de análisis inválido.' });
+  }
+
   try {
     const { data } = await vtClient.get(`/analyses/${id}`);
     res.json(data);

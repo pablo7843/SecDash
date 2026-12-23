@@ -66,7 +66,8 @@ app.use((err, _req, res, _next) => {
 
 // ── START ─────────────────────────────────────────────
 
-app.listen(PORT, () => {
+// Solo escucha al ejecutarse directamente; los tests importan `app`
+if (require.main === module) app.listen(PORT, () => {
   console.log(`
 ╔══════════════════════════════════════════════╗
 ║           SECDASH BACKEND — ONLINE           ║
@@ -76,3 +77,5 @@ app.listen(PORT, () => {
 ║  Abuse Key: ${process.env.ABUSEIPDB_API_KEY  ? '✔ configurada               ║' : '✘ FALTA — añádela al .env  ║'}
 ╚══════════════════════════════════════════════╝`);
 });
+
+module.exports = app;
