@@ -6,12 +6,14 @@ const rateLimit  = require('express-rate-limit');
 
 const vtRouter    = require('./routes/virustotal');
 const abuseRouter = require('./routes/abuseipdb');
+const { translateErrors } = require('./utils/i18n');
 
 const app  = express();
 const PORT = process.env.PORT || 3000;
 
 // ── MIDDLEWARE ────────────────────────────────────────
 
+app.use(translateErrors);
 app.use(express.json());
 
 app.use(cors({
