@@ -3,6 +3,7 @@ const { test, before, after, beforeEach } = require('node:test');
 const assert = require('node:assert');
 const vt    = require('../src/clients/virustotal');
 const abuse = require('../src/clients/abuseipdb');
+const { EN } = require('../src/utils/i18n');
 const app   = require('../src/index');
 
 let server, base, calls;
@@ -66,6 +67,22 @@ test('los errores del proveedor se traducen y no se guardan', async () => {
   assert.equal((await get('/api/virustotal/ip/1.1.1.1')).status, 504);
   vt.get = ok;
   assert.equal((await get('/api/virustotal/ip/1.1.1.1')).status, 200);
+});
+
+test('los errores salen en el idioma del navegador', async () => {
+  const error = async (lang) => (await (await fetch(`${base}/api/virustotal/ip/hola`, { headers: { 'Accept-Language': lang } })).json()).error;
+  assert.equal(await error('es'), 'Formato de IP inválido (IPv4 o IPv6).');
+  assert.equal(await error('en-GB,en;q=0.9,es;q=0.8'), 'Invalid IP format (IPv4 or IPv6).');
+  // Un error nuevo sin traducir hace fallar la prueba
+  const { readFileSync } = require('node:fs');
+  let found = 0;
+  for (const file of ['index', 'routes/virustotal', 'routes/abuseipdb']) {
+    for (const [, text] of readFileSync(`${__dirname}/../src/${file}.js`, 'utf8').matchAll(/error: '([^']+)'/g)) {
+      assert.ok(EN[text], text);
+      found++;
+    }
+  }
+  assert.ok(found > 15);
 });
 
 test('/health dice si hay claves, pero no las enseña', async () => {

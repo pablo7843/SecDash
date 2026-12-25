@@ -1,8 +1,10 @@
 <div align="center">
-<a href="https://pcliment.is-a.dev/"><img src=".github/banner.svg" alt="SecDash: radar de threat intelligence que analiza IPs, dominios, URLs y hashes" width="100%"></a>
+<a href="https://pcliment.is-a.dev/"><img src=".github/banner.svg" alt="SecDash: threat intelligence radar that analyzes IPs, domains, URLs and hashes" width="100%"></a>
 </div>
 
 <div align="center">
+
+**English** · [Español](README.es.md)
 
 # 🛡️ SecDash
 
@@ -15,130 +17,130 @@
 [![AbuseIPDB](https://img.shields.io/badge/AbuseIPDB-CC0000?style=for-the-badge&logoColor=white)](https://www.abuseipdb.com/)
 [![i18n](https://img.shields.io/badge/i18n-ES%20%7C%20EN-blue?style=for-the-badge)]()
 
-**Dashboard de threat intelligence con interfaz web. Analiza IPs, dominios, URLs y hashes de archivo contra VirusTotal (70+ motores) y AbuseIPDB en tiempo real.**
+**Threat intelligence dashboard with a web interface. Checks IPs, domains, URLs and file hashes against VirusTotal (70+ engines) and AbuseIPDB in real time.**
 
-> Las funciones marcadas con ★ son extras destacadas.
+> Features marked with ★ are highlighted extras.
 
-[🐛 Reportar Bug](https://github.com/pablo7843/secdash/issues)
+[🐛 Report a bug](https://github.com/pablo7843/secdash/issues)
 
 </div>
 
 ---
 
-## 📖 Descripción
+## 📖 Description
 
-SecDash es una herramienta de threat intelligence que actúa como proxy seguro hacia las APIs de VirusTotal y AbuseIPDB. Las API keys viven exclusivamente en el backend (variables de entorno), nunca se exponen al cliente. El propio servidor Express sirve el frontend, por lo que basta con abrir `http://localhost:3000` — sin Live Server ni abrir ficheros manualmente.
+SecDash is a threat intelligence tool that acts as a secure proxy to the VirusTotal and AbuseIPDB APIs. The API keys live only on the backend (environment variables) and are never exposed to the client. The Express server itself serves the frontend, so you just open `http://localhost:3000`, with no Live Server and no files to open by hand.
 
 ---
 
-## ✨ Características
+## ✨ Features
 
-### Análisis
-- **IP** — VirusTotal (70+ motores) + AbuseIPDB: score de abuso, historial, detección de nodos Tor, ISP, red, RIR
-- **Dominio** — Registrador, fechas WHOIS, categorías, tags, reputación y detecciones por motor
-- **URL** — Envío y polling de resultados en tiempo real contra VirusTotal
-- **Hash de archivo** ★ — Análisis de ficheros por MD5, SHA-1 o SHA-256: tipo, magic bytes, tamaño, todos los hashes con botón copiar, primera vez visto, nombres detectados
-- **Bulk IP scan** ★ — Escanea hasta 10 IPs a la vez; tabla de resultados en tiempo real con barra de progreso
+### Analysis
+- **IP** — VirusTotal (70+ engines) + AbuseIPDB: abuse score, history, Tor node detection, ISP, network, RIR
+- **Domain** — Registrar, WHOIS dates, categories, tags, reputation and detections per engine
+- **URL** — Submission and real-time polling of results from VirusTotal
+- **File hash** ★ — File analysis by MD5, SHA-1 or SHA-256: type, magic bytes, size, every hash with a copy button, first seen, detected names
+- **Bulk IP scan** ★ — Scans up to 10 IPs at once; live results table with a progress bar
 
-### Inteligencia
-- **Combined Threat Score** ★ — Puntuación 0-100 que combina VirusTotal y AbuseIPDB en un único indicador visual con barra animada y código de color (verde / amarillo / rojo)
-- **Detecciones por motor** — Tabla con nombre del motor, resultado y categoría; muestra hasta 25 detecciones positivas
-- **Historial persistente** — Últimos 50 análisis en localStorage, filtrables por tipo y veredicto
+### Intelligence
+- **Combined Threat Score** ★ — A 0-100 score that combines VirusTotal and AbuseIPDB in a single visual indicator with an animated bar and color code (green / yellow / red)
+- **Detections per engine** — Table with the engine name, result and category; shows up to 25 positive detections
+- **Persistent history** — Last 50 analyses in localStorage, filterable by type and verdict
 
 ### UX / UI
-- **Auto-apertura** ★ — El script de lanzamiento levanta Docker (o Node.js) y abre el navegador automáticamente
-- **Bilingüe ES / EN** ★ — Toggle en el header; idioma persistido en localStorage
-- **Health check en vivo** ★ — Los badges del header (`ONLINE · VT · ABUSE`) consultan `/health` cada 30 s
-- **Toasts** ★ — Notificaciones emergentes en la esquina superior derecha para cada acción
-- **Export JSON** ★ — Descarga los datos crudos de cualquier resultado
-- **Copiar al portapapeles** ★ — Botón ⎘ en IPs, dominios, URLs y todos los hashes
-- **Atajos de teclado** ★ — `Ctrl+1…6` para cambiar de tab, `Enter` para escanear
-- **Filtros de historial** ★ — Por tipo (IP / Dominio / URL / Hash) y veredicto
-- **Rate limiting** — 60 req / 15 min por IP para proteger los límites de las APIs
-- **Cache in-memory** ★ — TTL de 5 min en todas las rutas; evita peticiones redundantes a las APIs
+- **Auto-open** ★ — The launch script starts Docker (or Node.js) and opens the browser automatically
+- **Bilingual EN / ES** ★ — Starts in the browser's language, with a toggle in the header remembered in localStorage; server errors are translated too
+- **Live health check** ★ — The header badges (`ONLINE · VT · ABUSE`) query `/health` every 30 s
+- **Toasts** ★ — Pop-up notifications in the top right corner for every action
+- **JSON export** ★ — Downloads the raw data of any result
+- **Copy to clipboard** ★ — ⎘ button on IPs, domains, URLs and every hash
+- **Keyboard shortcuts** ★ — `Ctrl+1…6` to switch tabs, `Enter` to scan
+- **History filters** ★ — By type (IP / Domain / URL / Hash) and verdict
+- **Rate limiting** — 60 requests / 15 min per IP to protect the API quotas
+- **In-memory cache** ★ — 5-minute TTL on the lookup routes; avoids redundant API requests
 
 ---
 
-## 🛠️ Stack Tecnológico
+## 🛠️ Tech stack
 
-| Capa | Tecnología |
-|------|-----------|
+| Layer | Technology |
+|-------|-----------|
 | **Backend** | Node.js 20 + Express |
-| **HTTP Client** | Axios |
-| **Seguridad** | express-rate-limit · CORS · usuario no-root en Docker |
-| **Cache** | In-memory Map con TTL (sin dependencias extra) |
-| **Frontend** | HTML + CSS + JS vanilla · i18n propio |
-| **Deploy** | Docker (multistage) · docker-compose · Koyeb |
+| **HTTP client** | Axios |
+| **Security** | express-rate-limit · CORS · non-root user in Docker |
+| **Cache** | In-memory Map with TTL (no extra dependencies) |
+| **Frontend** | HTML + CSS + vanilla JS · own i18n |
+| **Deployment** | Docker (multistage) · docker-compose · Koyeb |
 | **APIs** | VirusTotal v3 · AbuseIPDB v2 |
 
 ---
 
-## 🏗️ Arquitectura
+## 🏗️ Architecture
 
 ```
 Browser → http://localhost:3000
               │
-              │  GET /          → sirve public/index.html
-              │  fetch('/api/…') → proxy seguro a las APIs
+              │  GET /          → serves public/index.html
+              │  fetch('/api/…') → secure proxy to the APIs
               ▼
 ┌──────────────────────────────────────┐
 │           Express Backend            │
 │                                      │
-│  Static → public/index.html         │
+│  Static → public/index.html          │
 │                                      │
-│  /api/virustotal/ip/:ip      ──────► VirusTotal API
-│  /api/virustotal/domain/:d   ──────► VirusTotal API
-│  /api/virustotal/url         ──────► VirusTotal API
-│  /api/virustotal/analysis/:id──────► VirusTotal API
-│  /api/virustotal/hash/:hash  ──────► VirusTotal API  ★
-│  /api/abuseipdb/check/:ip    ──────► AbuseIPDB API
+│  /api/virustotal/ip/:ip       ─────► VirusTotal API
+│  /api/virustotal/domain/:d    ─────► VirusTotal API
+│  /api/virustotal/url          ─────► VirusTotal API
+│  /api/virustotal/analysis/:id ─────► VirusTotal API
+│  /api/virustotal/hash/:hash   ─────► VirusTotal API  ★
+│  /api/abuseipdb/check/:ip     ─────► AbuseIPDB API
 │                                      │
-│  Cache in-memory (5 min TTL)  ★     │
-│  Rate Limiter (60 req / 15 min)      │
-│  CORS · API Keys en env vars         │
+│  In-memory cache (5 min TTL)  ★      │
+│  Rate limiter (60 req / 15 min)      │
+│  CORS · API keys in env vars         │
 └──────────────────────────────────────┘
 ```
 
 ---
 
-## 🚀 Inicio rápido
+## 🚀 Quick start
 
-### Prerrequisitos
-- Node.js 18+ **o** Docker
-- API keys gratuitas de [VirusTotal](https://www.virustotal.com/gui/join-us) y [AbuseIPDB](https://www.abuseipdb.com/register)
+### Requirements
+- Node.js 18+ **or** Docker
+- Free API keys from [VirusTotal](https://www.virustotal.com/gui/join-us) and [AbuseIPDB](https://www.abuseipdb.com/register)
 
 ```bash
-# Clonar el repositorio
+# Clone the repository
 git clone https://github.com/pablo7843/secdash.git
 cd secdash
 ```
 
-### 1 · Configurar variables de entorno
+### 1 · Set the environment variables
 
 ```bash
 cp .env.example .env
-# Edita .env y añade tus API keys
+# Edit .env and add your API keys
 ```
 
-### 2a · Con Node.js (sin Docker)
+### 2a · With Node.js (without Docker)
 
 ```powershell
-# Windows — abre el servidor y el navegador automáticamente
+# Windows — starts the server and opens the browser automatically
 .\start-node.ps1
 ```
 
 ```bash
 # Linux / macOS
 npm install && npm start
-# Abre http://localhost:3000
+# Open http://localhost:3000
 ```
 
-Los tests se lanzan con `npm test`; no necesitan claves ni salen a internet.
+Run the tests with `npm test`; they need no keys and never go online.
 
-### 2b · Con Docker
+### 2b · With Docker
 
 ```powershell
-# Windows — build, arranque y apertura de navegador en un comando
+# Windows — builds, starts and opens the browser in one command
 .\start.ps1
 ```
 
@@ -150,10 +152,10 @@ Los tests se lanzan con `npm test`; no necesitan claves ni salen a internet.
 ```bash
 # Manual
 docker compose up --build -d
-# Abre http://localhost:3000
+# Open http://localhost:3000
 ```
 
-> **Nota:** Ya no hace falta abrir ningún fichero `.html` manualmente. Express sirve el frontend directamente en `http://localhost:3000`.
+> **Note:** There is no need to open any `.html` file by hand. Express serves the frontend directly at `http://localhost:3000`.
 
 ---
 
@@ -165,14 +167,14 @@ docker build -t secdash .
 
 # Run
 docker run -p 3000:3000 \
-  -e VIRUSTOTAL_API_KEY=tu_key \
-  -e ABUSEIPDB_API_KEY=tu_key \
+  -e VIRUSTOTAL_API_KEY=your_key \
+  -e ABUSEIPDB_API_KEY=your_key \
   secdash
 
-# Con docker-compose (recomendado — lee .env automáticamente)
+# With docker-compose (recommended — reads .env automatically)
 docker compose up --build -d
 
-# Parar
+# Stop
 docker compose down
 
 # Logs
@@ -181,84 +183,85 @@ docker compose logs -f secdash
 
 ---
 
-## ☁️ Deploy en Koyeb (gratuito, 24/7)
+## ☁️ Deploying to Koyeb (free, 24/7)
 
-1. Haz push del repo a GitHub
-2. Ve a [koyeb.com](https://www.koyeb.com) y crea una cuenta
-3. **New Service → GitHub → selecciona este repo**
-4. Koyeb detecta el `Dockerfile` automáticamente
-5. En **Environment Variables** añade:
-   - `VIRUSTOTAL_API_KEY` = tu key
-   - `ABUSEIPDB_API_KEY` = tu key
-   - `ALLOWED_ORIGIN` = URL de tu servicio en Koyeb
-6. Deploy → en 2 minutos está online 24/7
+1. Push the repo to GitHub
+2. Go to [koyeb.com](https://www.koyeb.com) and create an account
+3. **New Service → GitHub → select this repo**
+4. Koyeb detects the `Dockerfile` automatically
+5. Under **Environment Variables** add:
+   - `VIRUSTOTAL_API_KEY` = your key
+   - `ABUSEIPDB_API_KEY` = your key
+   - `ALLOWED_ORIGIN` = URL of your service on Koyeb
+6. Deploy → in 2 minutes it is online 24/7
 
-El frontend se sirve desde el propio backend, así que `API_BASE = '/api'` funciona en cualquier entorno sin cambios.
+The frontend is served by the backend itself, so `API_BASE = '/api'` works in any environment without changes.
 
 ---
 
-## 📡 API Endpoints
+## 📡 API endpoints
 
-| Método | Endpoint | Descripción |
+| Method | Endpoint | Description |
 |--------|----------|-------------|
-| `GET` | `/health` | Estado del servidor y configuración de keys |
-| `GET` | `/api/virustotal/ip/:ip` | Analiza una IP (IPv4 o IPv6) |
-| `GET` | `/api/virustotal/domain/:domain` | Analiza un dominio |
-| `POST` | `/api/virustotal/url` | Envía URL a escaneo |
-| `GET` | `/api/virustotal/analysis/:id` | Resultado de un análisis (polling) |
-| `GET` | `/api/virustotal/hash/:hash` | Analiza un fichero por MD5 / SHA-1 / SHA-256 ★ |
-| `GET` | `/api/abuseipdb/check/:ip` | Reputación de IP (solo IPv4) |
+| `GET` | `/health` | Server status and whether the keys are set |
+| `GET` | `/api/virustotal/ip/:ip` | Analyzes an IP (IPv4 or IPv6) |
+| `GET` | `/api/virustotal/domain/:domain` | Analyzes a domain |
+| `POST` | `/api/virustotal/url` | Submits a URL for scanning |
+| `GET` | `/api/virustotal/analysis/:id` | Result of an analysis (polling) |
+| `GET` | `/api/virustotal/hash/:hash` | Analyzes a file by MD5 / SHA-1 / SHA-256 ★ |
+| `GET` | `/api/abuseipdb/check/:ip` | IP reputation (IPv4 only) |
 
-Todas las rutas de consulta (ip, domain, hash, abuseipdb) tienen **cache in-memory de 5 minutos**.
+All lookup routes (ip, domain, hash, abuseipdb) have a **5-minute in-memory cache**. Error messages come in English or Spanish, depending on the `Accept-Language` header.
 
 ---
 
-## 📂 Estructura del Proyecto
+## 📂 Project structure
 
 ```
 secdash/
 ├── public/
-│   └── index.html          # Frontend completo (i18n ES/EN, 6 tabs)
+│   └── index.html          # Whole frontend (EN/ES i18n, 6 tabs)
 ├── src/
-│   ├── index.js            # Servidor Express + static serving
+│   ├── index.js            # Express server + static files
 │   ├── clients/
-│   │   ├── virustotal.js   # Cliente Axios — VirusTotal
-│   │   └── abuseipdb.js    # Cliente Axios — AbuseIPDB
+│   │   ├── virustotal.js   # Axios client — VirusTotal
+│   │   └── abuseipdb.js    # Axios client — AbuseIPDB
 │   ├── routes/
-│   │   ├── virustotal.js   # Rutas /api/virustotal/* (incl. /hash)
-│   │   └── abuseipdb.js    # Rutas /api/abuseipdb/*
+│   │   ├── virustotal.js   # /api/virustotal/* routes (incl. /hash)
+│   │   └── abuseipdb.js    # /api/abuseipdb/* routes
 │   └── utils/
-│       └── cache.js        # Cache in-memory con TTL  ★
+│       ├── cache.js        # In-memory cache with TTL  ★
+│       └── i18n.js         # Errors in English or Spanish
 ├── test/
-│   └── api.test.js         # Tests de la API (node:test)
-├── .env                    # API keys (no incluir en git)
-├── .env.example            # Plantilla de variables de entorno
+│   └── api.test.js         # API tests (node:test)
+├── .env                    # API keys (do not add to git)
+├── .env.example            # Environment variables template
 ├── .gitignore
-├── Dockerfile              # Build multistage, usuario no-root
-├── docker-compose.yml      # Orquestación con env_file  ★
-├── start.ps1               # Lanzador Windows (Docker)  ★
-├── start-node.ps1          # Lanzador Windows (Node.js) ★
-├── start.sh                # Lanzador Linux/macOS        ★
+├── Dockerfile              # Multistage build, non-root user
+├── docker-compose.yml      # Orchestration with env_file  ★
+├── start.ps1               # Windows launcher (Docker)   ★
+├── start-node.ps1          # Windows launcher (Node.js)  ★
+├── start.sh                # Linux/macOS launcher        ★
 └── package.json
 ```
 
 ---
 
-## ⌨️ Atajos de teclado
+## ⌨️ Keyboard shortcuts
 
-| Atajo | Acción |
-|-------|--------|
-| `Ctrl + 1` | Tab IP |
-| `Ctrl + 2` | Tab Dominio |
-| `Ctrl + 3` | Tab URL |
-| `Ctrl + 4` | Tab Hash |
-| `Ctrl + 5` | Tab Bulk Scan |
-| `Ctrl + 6` | Tab Historial |
-| `Enter` | Lanzar escaneo en el tab activo |
+| Shortcut | Action |
+|----------|--------|
+| `Ctrl + 1` | IP tab |
+| `Ctrl + 2` | Domain tab |
+| `Ctrl + 3` | URL tab |
+| `Ctrl + 4` | Hash tab |
+| `Ctrl + 5` | Bulk Scan tab |
+| `Ctrl + 6` | History tab |
+| `Enter` | Start the scan in the active tab |
 
 ---
 
-## 👤 Autor
+## 👤 Author
 
 **Pablo Climent**
 
