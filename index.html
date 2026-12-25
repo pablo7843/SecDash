@@ -432,7 +432,7 @@ const TR = {
 };
 
 // ── I18N CORE ─────────────────────────────────────────
-let lang = localStorage.getItem('secdash_lang') || 'es';
+let lang = localStorage.getItem('secdash_lang') || (navigator.language.startsWith('es') ? 'es' : 'en');
 
 function t(key) {
   return (TR[lang] && TR[lang][key]) || TR.es[key] || key;
@@ -614,7 +614,7 @@ function exportBtn(type, file) {
 
 // ── API ───────────────────────────────────────────────
 async function apiFetch(url, opts = {}) {
-  const r = await fetch(API_BASE + url, opts);
+  const r = await fetch(API_BASE + url, { ...opts, headers: { ...opts?.headers, 'Accept-Language': lang } });
   const d = await r.json();
   if (!r.ok) throw new Error(d.error || `Error ${r.status}`);
   return d;
@@ -687,7 +687,7 @@ async function analyzeIP() {
         <div class="info-row"><span class="info-key">${t('i.domain')}</span><span class="info-val">${d.domain||'—'}</span></div>
         <div class="info-row"><span class="info-key">${t('i.reports')}</span><span class="info-val" style="color:${(d.totalReports||0)>0?'var(--red)':'var(--green)'}">${d.totalReports??'—'}</span></div>
         <div class="info-row"><span class="info-key">${t('i.users')}</span><span class="info-val">${d.numDistinctUsers??'—'}</span></div>
-        <div class="info-row"><span class="info-key">${t('i.lastrep')}</span><span class="info-val">${d.lastReportedAt?new Date(d.lastReportedAt).toLocaleDateString():'—'}</span></div>
+        <div class="info-row"><span class="info-key">${t('i.lastrep')}</span><span class="info-val">${d.lastReportedAt?new Date(d.lastReportedAt).toLocaleDateString(lang):'—'}</span></div>
         <div class="info-row"><span class="info-key">${t('i.tor')}</span><span class="info-val" style="color:${d.isTor?'var(--red)':'var(--green)'}">${d.isTor?t('i.tor.yes'):t('i.tor.no')}</span></div>
         <div class="info-row"><span class="info-key">${t('i.usage')}</span><span class="info-val">${d.usageType||'—'}</span></div>
       </div>
@@ -737,8 +737,8 @@ async function analyzeDomain() {
         <div class="info-grid" style="margin-bottom:16px;">
           <div class="info-row"><span class="info-key">${t('i.reg')}</span><span class="info-val">${attr.registrar||'—'}</span></div>
           <div class="info-row"><span class="info-key">${t('i.vtrep')}</span><span class="info-val" style="color:${(attr.reputation||0)<0?'var(--red)':'var(--green)'}">${attr.reputation??'—'}</span></div>
-          <div class="info-row"><span class="info-key">${t('i.created')}</span><span class="info-val">${attr.creation_date?new Date(attr.creation_date*1000).toLocaleDateString():'—'}</span></div>
-          <div class="info-row"><span class="info-key">${t('i.expires')}</span><span class="info-val">${attr.expiration_date?new Date(attr.expiration_date*1000).toLocaleDateString():'—'}</span></div>
+          <div class="info-row"><span class="info-key">${t('i.created')}</span><span class="info-val">${attr.creation_date?new Date(attr.creation_date*1000).toLocaleDateString(lang):'—'}</span></div>
+          <div class="info-row"><span class="info-key">${t('i.expires')}</span><span class="info-val">${attr.expiration_date?new Date(attr.expiration_date*1000).toLocaleDateString(lang):'—'}</span></div>
           ${attr.tld?`<div class="info-row"><span class="info-key">${t('i.tld')}</span><span class="info-val">.${attr.tld}</span></div>`:''}
         </div>
         ${cats.length?`<div class="section-title">${t('sec.cats')}</div><div style="margin-bottom:16px;">${cats.map(c=>`<span class="tag">${c}</span>`).join('')}</div>`:''}
@@ -842,8 +842,8 @@ async function analyzeHash() {
           <div class="info-row"><span class="info-key">${t('i.size')}</span><span class="info-val">${sizeKb}</span></div>
           <div class="info-row"><span class="info-key">${t('i.magic')}</span><span class="info-val">${attr.magic||'—'}</span></div>
           <div class="info-row"><span class="info-key">${t('i.vtrep')}</span><span class="info-val" style="color:${(attr.reputation||0)<0?'var(--red)':'var(--green)'}">${attr.reputation??'—'}</span></div>
-          <div class="info-row"><span class="info-key">${t('i.firstseen')}</span><span class="info-val">${attr.first_submission_date?new Date(attr.first_submission_date*1000).toLocaleDateString():'—'}</span></div>
-          <div class="info-row"><span class="info-key">${t('i.lastanalysis')}</span><span class="info-val">${attr.last_analysis_date?new Date(attr.last_analysis_date*1000).toLocaleDateString():'—'}</span></div>
+          <div class="info-row"><span class="info-key">${t('i.firstseen')}</span><span class="info-val">${attr.first_submission_date?new Date(attr.first_submission_date*1000).toLocaleDateString(lang):'—'}</span></div>
+          <div class="info-row"><span class="info-key">${t('i.lastanalysis')}</span><span class="info-val">${attr.last_analysis_date?new Date(attr.last_analysis_date*1000).toLocaleDateString(lang):'—'}</span></div>
           <div class="info-row" style="grid-column:1/-1"><span class="info-key">MD5</span><span class="info-val">${h(attr.md5)}</span></div>
           <div class="info-row" style="grid-column:1/-1"><span class="info-key">SHA-1</span><span class="info-val">${h(attr.sha1)}</span></div>
           <div class="info-row" style="grid-column:1/-1"><span class="info-key">SHA-256</span><span class="info-val" style="font-size:11px">${h(attr.sha256)}</span></div>
@@ -928,7 +928,7 @@ function renderHistory() {
       <span class="history-type">${h.type}</span>
       <span class="history-target">${h.target}</span>
       <span class="verdict ${h.verdict}" style="font-size:10px;padding:2px 10px;">${h.verdict.toUpperCase()}</span>
-      <span class="history-time">${new Date(h.time).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span>
+      <span class="history-time">${new Date(h.time).toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit'})}</span>
     </div>`).join('');
 }
 
