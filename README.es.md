@@ -44,7 +44,7 @@ SecDash es una herramienta de threat intelligence que actúa como proxy seguro h
 - **Modo demo** ★ — Botón `DEMO` (o `?demo` en la URL): datos inventados para probarlo todo sin claves ni red
 
 ### Inteligencia
-- **Combined Threat Score** ★ — Puntuación 0-100 que combina VirusTotal y AbuseIPDB en un único indicador visual con barra animada y código de color (verde / amarillo / rojo)
+- **Combined Threat Score** ★ — Puntuación 0-100 que combina VirusTotal y AbuseIPDB en un único indicador visual con barra animada y código de color (verde / amarillo / rojo). Si algún motor lo marca, o AbuseIPDB llega al 25 %, nunca baja de 40 (riesgo medio)
 - **Detecciones por motor** — Tabla con nombre del motor, resultado y categoría; muestra hasta 25 detecciones positivas
 - **Historial persistente** — Últimos 50 análisis en localStorage, filtrables por tipo y veredicto
 

@@ -127,6 +127,19 @@ test('si fallan las dos APIs, la IP no consta como limpia', async () => {
   assert.ok(!els.toasts.rows.some((el) => el.textContent.includes('LIMPIO')));
 });
 
+test('threat score: nunca «bajo riesgo» si algo lo marca', () => {
+  const { ctx } = load();
+  const score = (malicious, suspicious, harmless, abuse = null) => ctx.calcScore({ malicious, suspicious, harmless }, abuse);
+  assert.equal(score(0, 0, 70), 0);
+  assert.equal(score(14, 2, 54), 40);
+  assert.equal(score(1, 0, 69), 40);
+  assert.equal(score(0, 1, 69), 40);
+  assert.equal(score(0, 0, 70, 25), 40);
+  assert.equal(score(0, 0, 70, 24), 12);
+  assert.equal(score(62, 0, 8), 89);
+  assert.equal(score(17, 3, 50, 97), 62);
+});
+
 test('demo: en GitHub Pages está siempre activa y sin salida', () => {
   const pages = load({ hostname: 'pablo7843.github.io' });
   assert.ok(vm.runInContext('DEMO', pages.ctx) && pages.els.demoLink.hidden);
