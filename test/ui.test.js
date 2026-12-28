@@ -141,3 +141,34 @@ test('demo: todos los ejemplos responden sin red ni tocar el historial', async (
   assert.equal(rows.length, 6);
   assert.ok(!rows.some((row) => row.includes('Error')));
 });
+
+test('informe: enlaces desactivados y datos ajenos sin formato', async () => {
+  const { ctx } = load({ reply: hostile });
+  const evil = '![x](https://malo.com/p.png) <img src=x> | `a`\n# b www.malo.com';
+  const md = ctx.buildReport({
+    type: 'url', target: 'https://malo.com/`x`|y', score: 50, stats, attr: { meaningful_name: evil },
+    results: { [evil]: { category: 'malicious', result: evil } },
+  });
+  assert.ok(md.includes('hxxps://malo[.]com/'));
+  assert.ok(!/https?:|www\.|(^|[^\\])(!\[|<img)/m.test(md), md);
+  assert.ok(!/^# b/m.test(md), 'un salto de línea ajeno abre un título');
+  // Todas las filas de cada tabla conservan sus columnas
+  for (const table of md.split('\n\n').filter((b) => b.startsWith('|'))) {
+    const cols = table.trim().split('\n').map((l) => l.match(/(?<!\\)\|/g).length);
+    assert.equal(new Set(cols).size, 1, table);
+  }
+});
+
+test('informe: cada análisis deja el suyo, también el bloque con errores', async () => {
+  const { ctx } = load({ reply: hostile });
+  for (const [type, fn, value] of [['ip', 'analyzeIP', '8.8.8.8'], ['domain', 'analyzeDomain', 'a.com'], ['url', 'analyzeURL', 'https://a.com'], ['hash', 'analyzeHash', 'a'.repeat(32)]]) {
+    ctx.document.getElementById(`${type}Input`).value = value;
+    await ctx[fn]();
+    assert.match(ctx.buildReport(vm.runInContext(`reports.${type}`, ctx)), /MALICIOSO/, type);
+  }
+  const half = load({ reply: (url) => (url.includes('b.com') ? { error: 'caída' } : hostile(url)) });
+  half.ctx.document.getElementById('bulkInput').value = 'a.com b.com';
+  await half.ctx.bulkScan();
+  const md = half.ctx.buildReport(vm.runInContext('reports.bulk', half.ctx));
+  assert.ok(md.includes('`a[.]com`') && md.includes('`b[.]com`') && md.includes('caída'));
+});

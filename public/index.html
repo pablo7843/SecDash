@@ -4,16 +4,22 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SecDash — Security Monitor</title>
-<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/vt323.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  /* size-adjust iguala el ancho de las fuentes pixel al de una monoespaciada normal */
+  @font-face { font-family: 'Px'; src: url('fonts/vt323.woff2') format('woff2'); size-adjust: 142%; ascent-override: 72%; descent-override: 20%; font-display: swap; }
+  @font-face { font-family: 'PxHead'; src: url('fonts/pcsec-head.woff2') format('woff2'); size-adjust: 60%; ascent-override: 92%; descent-override: 22%; font-display: swap; }
   :root {
     --bg:      #080b10; --bg2: #0d1117; --bg3: #111820;
-    --border:  #1e2d3d; --green: #00ff88; --green2: #00cc6a;
+    --border:  #2a4055; --green: #00ff88; --green2: #00cc6a;
     --red:     #ff3860; --yellow: #ffdd57; --blue: #3b9eff;
     --cyan:    #00e5ff; --purple: #bd5fff;
-    --text:    #c9d8e8; --muted: #4a6278;
-    --mono:    'Share Tech Mono', monospace;
-    --sans:    'Rajdhani', sans-serif;
+    --text:    #c9d8e8; --muted: #7f9bb3;
+    --mono:    'Px', 'Courier New', monospace;
+    --sans:    var(--mono);
+    --head:    'PxHead', var(--mono);
+    --u: 4px;
+    --notch: polygon(0 var(--u), var(--u) var(--u), var(--u) 0, calc(100% - var(--u)) 0, calc(100% - var(--u)) var(--u), 100% var(--u), 100% calc(100% - var(--u)), calc(100% - var(--u)) calc(100% - var(--u)), calc(100% - var(--u)) 100%, var(--u) 100%, var(--u) calc(100% - var(--u)), 0 calc(100% - var(--u)));
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 15px; min-height: 100vh; overflow-x: hidden; }
@@ -21,7 +27,7 @@
 
   /* TOASTS */
   #toasts { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
-  .toast { background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 10px 16px; font-family: var(--mono); font-size: 12px; color: var(--text); max-width: 300px; transform: translateX(120%); opacity: 0; transition: transform .3s, opacity .3s; pointer-events: auto; }
+  .toast { background: var(--bg3); border: 1px solid var(--border); padding: 10px 16px; font-family: var(--mono); font-size:15px; color: var(--text); max-width: 300px; transform: translateX(120%); opacity: 0; transition: transform .3s, opacity .3s; pointer-events: auto; }
   .toast.show { transform: translateX(0); opacity: 1; }
   .toast-success { border-left: 3px solid var(--green); color: var(--green); }
   .toast-error   { border-left: 3px solid var(--red);   color: var(--red); }
@@ -29,144 +35,161 @@
   .toast-info    { border-left: 3px solid var(--blue);  color: var(--blue); }
 
   /* HEADER */
-  header { position: relative; z-index: 10; display: flex; align-items: center; justify-content: space-between; padding: 14px 32px; border-bottom: 1px solid var(--border); background: rgba(8,11,16,.97); backdrop-filter: blur(8px); gap: 12px; flex-wrap: wrap; }
+  header { position: relative; z-index: 10; display: flex; align-items: center; justify-content: space-between; padding: 14px 32px; border-bottom: 1px solid var(--border); background: rgba(8,11,16,.97); gap: 12px; flex-wrap: wrap; }
   .logo { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
-  .logo-icon { width: 36px; height: 36px; border: 2px solid var(--green); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 13px; color: var(--green); box-shadow: 0 0 14px rgba(0,255,136,.25); }
-  .logo-text { font-size: 20px; font-weight: 700; letter-spacing: 2px; color: #fff; }
+  .logo-icon { width: 36px; height: 36px; border: 2px solid var(--green); display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size:16px; color: var(--green); }
+  .logo-text { font-family: var(--head); font-size: 27px; color: #fff; }
   .logo-text span { color: var(--green); }
   .api-badges { display: flex; gap: 8px; align-items: center; flex: 1; justify-content: center; flex-wrap: wrap; }
-  .badge { font-family: var(--mono); font-size: 11px; padding: 4px 10px; border-radius: 4px; border: 1px solid var(--border); color: var(--muted); background: var(--bg3); letter-spacing: 1px; transition: all .3s; }
+  .badge { font-family: var(--mono); font-size:14px; padding: 4px 10px; border: 1px solid var(--border); color: var(--muted); background: var(--bg3); letter-spacing: 1px; transition: all .3s; }
   .badge-ok  { border-color: rgba(0,255,136,.4); color: var(--green); background: rgba(0,255,136,.07); }
   .badge-err { border-color: rgba(255,56,96,.4);  color: var(--red);   background: rgba(255,56,96,.07); }
   .header-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
-  .lang-btn { font-family: var(--mono); font-size: 11px; padding: 5px 12px; border-radius: 4px; border: 1px solid var(--border); background: var(--bg3); color: var(--text); cursor: pointer; letter-spacing: 2px; transition: all .2s; font-weight: 700; }
+  .lang-btn { font-family: var(--mono); font-size:14px; padding: 5px 12px; border: 1px solid var(--border); background: var(--bg3); color: var(--text); cursor: pointer; letter-spacing: 2px; transition: all .2s; font-weight: 700; }
   .lang-btn:hover { border-color: var(--green); color: var(--green); }
-  .header-status { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: 1px; }
-  .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 6px var(--green); animation: pulse 2s infinite; transition: background .3s; }
+  .header-status { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size:14px; color: var(--muted); letter-spacing: 1px; }
+  .pulse { width: 8px; height: 8px; background: var(--green); animation: pulse 2s steps(2) infinite; transition: background .3s; }
   @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.8)} }
 
   /* LAYOUT */
   .container { position: relative; z-index: 1; max-width: 1140px; margin: 0 auto; padding: 32px 24px; }
-  .kb-hint { font-family: var(--mono); font-size: 10px; color: var(--muted); text-align: right; margin-bottom: 8px; letter-spacing: 1px; }
+  .kb-hint { font-family: var(--mono); font-size:13px; color: var(--muted); text-align: right; margin-bottom: 8px; letter-spacing: 1px; }
 
   /* TABS */
   .tabs { display: flex; gap: 2px; margin-bottom: 28px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
-  .tab { padding: 10px 18px; font-family: var(--mono); font-size: 12px; letter-spacing: 1px; color: var(--muted); cursor: pointer; border: none; background: none; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all .2s; white-space: nowrap; }
+  .tab { padding: 10px 18px; font-family: var(--mono); font-size:15px; letter-spacing: 1px; color: var(--muted); cursor: pointer; border: none; background: none; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all .2s; white-space: nowrap; }
   .tab:hover { color: var(--text); }
   .tab.active { color: var(--green); border-bottom-color: var(--green); }
-  .tab-new { font-size: 9px; color: var(--purple); vertical-align: super; margin-left: 2px; }
+  .tab-new { font-size:13px; color: var(--purple); vertical-align: super; margin-left: 2px; }
   .panel { display: none; }
   .panel.active { display: block; }
 
   /* SEARCH */
-  .search-area { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 22px 24px; margin-bottom: 24px; }
-  .search-label { font-family: var(--mono); font-size: 11px; letter-spacing: 2px; color: var(--muted); margin-bottom: 12px; display: block; }
+  .search-area { background: var(--bg2); border: 1px solid var(--border); padding: 22px 24px; margin-bottom: 24px; }
+  .search-label { font-family: var(--mono); font-size:14px; letter-spacing: 2px; color: var(--muted); margin-bottom: 12px; display: block; }
   .search-row { display: flex; gap: 10px; }
-  .search-input { flex: 1; background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 11px 16px; font-family: var(--mono); font-size: 14px; color: var(--text); outline: none; transition: border-color .2s,box-shadow .2s; }
+  .search-input { flex: 1; background: var(--bg3); border: 1px solid var(--border); padding: 11px 16px; font-family: var(--mono); font-size: 14px; color: var(--text); outline: none; transition: border-color .2s; }
   .search-input::placeholder { color: var(--muted); }
-  .search-input:focus { border-color: var(--green); box-shadow: 0 0 0 2px rgba(0,255,136,.1); }
-  .bulk-textarea { width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; font-family: var(--mono); font-size: 13px; color: var(--text); outline: none; resize: vertical; min-height: 130px; transition: border-color .2s; line-height: 1.8; }
+  .search-input:focus { border-color: var(--green); }
+  .bulk-textarea { width: 100%; background: var(--bg3); border: 1px solid var(--border); padding: 12px 16px; font-family: var(--mono); font-size:16px; color: var(--text); outline: none; resize: vertical; min-height: 130px; transition: border-color .2s; line-height: 1.8; }
   .bulk-textarea::placeholder { color: var(--muted); }
-  .bulk-textarea:focus { border-color: var(--green); box-shadow: 0 0 0 2px rgba(0,255,136,.1); }
+  .bulk-textarea:focus { border-color: var(--green); }
 
   /* BUTTONS */
-  .btn { padding: 11px 20px; border-radius: 8px; border: none; cursor: pointer; font-family: var(--mono); font-size: 12px; letter-spacing: 1px; font-weight: 600; transition: all .2s; white-space: nowrap; }
+  .btn { padding: 11px 20px; border: none; cursor: pointer; font-family: var(--mono); font-size:15px; letter-spacing: 1px; font-weight: 600; transition: all .2s; white-space: nowrap; }
   .btn-primary { background: var(--green); color: #000; }
-  .btn-primary:hover { background: var(--green2); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,255,136,.25); }
-  .btn-primary:active { transform: translateY(0); box-shadow: none; }
-  .btn-primary:disabled { opacity: .35; cursor: not-allowed; transform: none; box-shadow: none; }
+  .btn-primary:hover { background: var(--green2); transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-primary:disabled { opacity: .35; cursor: not-allowed; transform: none; }
   .btn-secondary { background: transparent; border: 1px solid var(--border); color: var(--muted); }
   .btn-secondary:hover { border-color: var(--green); color: var(--green); }
-  .btn-export { background: transparent; border: 1px solid rgba(59,158,255,.4); color: var(--blue); font-size: 11px; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-family: var(--mono); font-weight: 600; transition: all .2s; }
+  .btn-export { background: transparent; border: 1px solid rgba(59,158,255,.4); color: var(--blue); font-size:14px; padding: 6px 12px; cursor: pointer; font-family: var(--mono); font-weight: 600; transition: all .2s; }
   .btn-export:hover { background: rgba(59,158,255,.1); }
-  .copy-btn { background: none; border: 1px solid var(--border); border-radius: 4px; color: var(--muted); font-size: 11px; padding: 1px 6px; cursor: pointer; font-family: var(--mono); margin-left: 6px; transition: all .15s; vertical-align: middle; }
+  .copy-btn { background: none; border: 1px solid var(--border); color: var(--muted); font-size:14px; padding: 1px 6px; cursor: pointer; font-family: var(--mono); margin-left: 6px; transition: all .15s; vertical-align: middle; }
   .copy-btn:hover { border-color: var(--green); color: var(--green); }
 
   /* RESULTS */
-  .result-box { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 20px; animation: fadeIn .3s ease; }
+  .result-box { background: var(--bg2); border: 1px solid var(--border); padding: 24px; margin-bottom: 20px; animation: fadeIn .3s ease; }
   @keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
   .result-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
   .result-header-left { display: flex; flex-direction: column; gap: 4px; }
-  .result-title { font-family: var(--mono); font-size: 13px; letter-spacing: 1px; color: var(--muted); }
+  .result-title { font-family: var(--mono); font-size:16px; letter-spacing: 1px; color: var(--muted); }
   .result-target { font-family: var(--mono); font-size: 15px; color: var(--text); word-break: break-all; }
   .result-header-right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .verdict { padding: 5px 14px; border-radius: 20px; font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 1px; white-space: nowrap; }
+  .verdict { padding: 5px 14px; font-family: var(--mono); font-size:15px; font-weight: 700; letter-spacing: 1px; white-space: nowrap; }
   .verdict.clean      { background: rgba(0,255,136,.12); color: var(--green);  border: 1px solid rgba(0,255,136,.3); }
   .verdict.malicious  { background: rgba(255,56,96,.12);  color: var(--red);    border: 1px solid rgba(255,56,96,.3); }
   .verdict.suspicious { background: rgba(255,221,87,.12); color: var(--yellow); border: 1px solid rgba(255,221,87,.3); }
   .verdict.unknown    { background: rgba(74,98,120,.2);   color: var(--muted);  border: 1px solid var(--border); }
 
   /* THREAT BANNER */
-  .threat-banner { display: flex; align-items: center; gap: 24px; background: var(--bg3); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; margin-bottom: 20px; }
+  .threat-banner { display: flex; align-items: center; gap: 24px; background: var(--bg3); border: 1px solid var(--border); padding: 16px 20px; margin-bottom: 20px; }
   .threat-score-wrap { text-align: center; flex-shrink: 0; }
-  .threat-score-num { font-family: var(--mono); font-size: 48px; font-weight: 700; line-height: 1; text-shadow: 0 0 20px currentColor; }
-  .threat-score-label { font-family: var(--mono); font-size: 10px; letter-spacing: 2px; color: var(--muted); margin-top: 4px; }
+  .threat-score-num { font-family: var(--head); font-size: 54px; line-height: 1; }
+  .threat-score-label { font-family: var(--mono); font-size:13px; letter-spacing: 2px; color: var(--muted); margin-top: 4px; }
   .threat-bar-wrap { flex: 1; }
-  .threat-bar-title { font-family: var(--mono); font-size: 10px; letter-spacing: 2px; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; }
-  .threat-bar-bg { height: 10px; background: var(--bg); border-radius: 5px; overflow: hidden; border: 1px solid var(--border); }
-  .threat-bar-fill { height: 100%; border-radius: 5px; transition: width 1s cubic-bezier(.4,0,.2,1); }
+  .threat-bar-title { font-family: var(--mono); font-size:13px; letter-spacing: 2px; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; }
+  .threat-bar-bg { height: 10px; background: var(--bg); overflow: hidden; border: 1px solid var(--border); }
+  .threat-bar-fill { height: 100%; transition: width 1s steps(16); }
 
   /* STATS */
   .stats-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(120px,1fr)); gap: 10px; margin-bottom: 20px; }
-  .stat-card { background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; text-align: center; }
-  .stat-val { font-family: var(--mono); font-size: 28px; font-weight: 700; line-height: 1; margin-bottom: 6px; }
+  .stat-card { background: var(--bg3); border: 1px solid var(--border); padding: 14px 16px; text-align: center; }
+  .stat-val { font-family: var(--head); font-size: 34px; line-height: 1; margin-bottom: 8px; }
   .stat-val.red{color:var(--red)} .stat-val.green{color:var(--green)} .stat-val.yellow{color:var(--yellow)} .stat-val.blue{color:var(--blue)} .stat-val.muted{color:var(--muted)}
-  .stat-label { font-size: 10px; letter-spacing: 1px; color: var(--muted); text-transform: uppercase; }
+  .stat-label { font-size:13px; letter-spacing: 1px; color: var(--muted); text-transform: uppercase; }
 
   /* TABLE */
-  .data-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12px; }
-  .data-table th { text-align: left; padding: 8px 12px; color: var(--muted); font-size: 10px; letter-spacing: 1px; border-bottom: 1px solid var(--border); text-transform: uppercase; }
+  .data-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size:15px; }
+  .data-table th { text-align: left; padding: 8px 12px; color: var(--muted); font-size:13px; letter-spacing: 1px; border-bottom: 1px solid var(--border); text-transform: uppercase; }
   .data-table td { padding: 8px 12px; border-bottom: 1px solid rgba(30,45,61,.5); color: var(--text); vertical-align: middle; }
   .data-table tr:last-child td { border-bottom: none; }
   .data-table tr:hover td { background: rgba(255,255,255,.02); }
-  .engine-name{color:var(--muted)} .det-positive{color:var(--red);font-weight:700} .det-clean{color:var(--green)} .det-unknown{color:var(--muted)}
+  .data-table td.engine-name,.data-table td.det-unknown{color:var(--muted)} .data-table td.det-positive{color:var(--red)} .data-table td.det-clean{color:var(--green)}
 
   /* INFO */
   .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .info-row { display: flex; flex-direction: column; gap: 3px; padding: 10px 14px; background: var(--bg3); border-radius: 6px; border: 1px solid rgba(30,45,61,.5); }
-  .info-key { font-family: var(--mono); font-size: 9px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; }
-  .info-val { font-family: var(--mono); font-size: 13px; color: var(--text); word-break: break-all; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .info-row { display: flex; flex-direction: column; gap: 3px; padding: 10px 14px; background: var(--bg3); border: 1px solid rgba(30,45,61,.5); }
+  .info-key { font-family: var(--mono); font-size:13px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; }
+  .info-val { font-family: var(--mono); font-size:16px; color: var(--text); word-break: break-all; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 
   /* RISK BAR */
   .risk-bar-wrap { margin: 16px 0; }
-  .risk-bar-label { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-bottom: 6px; }
-  .risk-bar-bg { height: 8px; background: var(--bg3); border-radius: 4px; overflow: hidden; border: 1px solid var(--border); }
-  .risk-bar-fill { height: 100%; border-radius: 4px; transition: width .8s ease; }
+  .risk-bar-label { display: flex; justify-content: space-between; font-family: var(--mono); font-size:14px; color: var(--muted); margin-bottom: 6px; }
+  .risk-bar-bg { height: 8px; background: var(--bg3); overflow: hidden; border: 1px solid var(--border); }
+  .risk-bar-fill { height: 100%; transition: width .8s steps(16); }
 
   /* LOADER */
-  .loader { display: flex; align-items: center; gap: 14px; padding: 28px 24px; font-family: var(--mono); font-size: 13px; color: var(--green); letter-spacing: 1px; }
-  .spinner { width: 18px; height: 18px; border: 2px solid var(--border); border-top-color: var(--green); border-radius: 50%; animation: spin .7s linear infinite; flex-shrink: 0; }
+  .loader { display: flex; align-items: center; gap: 14px; padding: 28px 24px; font-family: var(--mono); font-size:16px; color: var(--green); letter-spacing: 1px; }
+  .spinner { width: 18px; height: 18px; border: 2px solid var(--border); border-top-color: var(--green); animation: spin .8s steps(4) infinite; flex-shrink: 0; }
   @keyframes spin { to{transform:rotate(360deg)} }
-  .error-box { background: rgba(255,56,96,.07); border: 1px solid rgba(255,56,96,.3); border-radius: 8px; padding: 14px 18px; font-family: var(--mono); font-size: 13px; color: var(--red); margin-bottom: 16px; }
+  .error-box { background: rgba(255,56,96,.07); border: 1px solid rgba(255,56,96,.3); padding: 14px 18px; font-family: var(--mono); font-size:16px; color: var(--red); margin-bottom: 16px; }
 
   /* HISTORY */
   .history-controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
   .history-filters { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .filter-select { background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-family: var(--mono); font-size: 11px; color: var(--text); outline: none; cursor: pointer; }
+  .filter-select { background: var(--bg3); border: 1px solid var(--border); padding: 6px 10px; font-family: var(--mono); font-size:14px; color: var(--text); outline: none; cursor: pointer; }
   .filter-select:focus { border-color: var(--green); }
-  .history-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; cursor: pointer; transition: border-color .2s,background .2s; }
+  .history-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--bg2); border: 1px solid var(--border); margin-bottom: 8px; cursor: pointer; transition: border-color .2s,background .2s; }
   .history-item:hover { border-color: var(--green); background: rgba(0,255,136,.03); }
-  .history-type { font-family: var(--mono); font-size: 9px; padding: 3px 8px; border-radius: 4px; background: var(--bg3); color: var(--muted); letter-spacing: 1px; flex-shrink: 0; text-transform: uppercase; border: 1px solid var(--border); }
-  .history-target { font-family: var(--mono); font-size: 13px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .history-time { font-family: var(--mono); font-size: 10px; color: var(--muted); flex-shrink: 0; }
+  .history-type { font-family: var(--mono); font-size:13px; padding: 3px 8px; background: var(--bg3); color: var(--muted); letter-spacing: 1px; flex-shrink: 0; text-transform: uppercase; border: 1px solid var(--border); }
+  .history-target { font-family: var(--mono); font-size:16px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .history-time { font-family: var(--mono); font-size:13px; color: var(--muted); flex-shrink: 0; }
 
   /* MISC */
-  .section-title { font-family: var(--mono); font-size: 10px; letter-spacing: 2px; color: var(--muted); margin-bottom: 10px; text-transform: uppercase; }
+  .section-title { font-family: var(--mono); font-size:13px; letter-spacing: 2px; color: var(--muted); margin-bottom: 10px; text-transform: uppercase; }
   .table-scroll { overflow-x: auto; }
-  .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-family: var(--mono); background: var(--bg3); color: var(--muted); margin: 2px; border: 1px solid var(--border); }
-  .empty { text-align: center; padding: 56px 24px; font-family: var(--mono); color: var(--muted); font-size: 13px; line-height: 2; }
+  .tag { display: inline-block; padding: 2px 8px; font-size:14px; font-family: var(--mono); background: var(--bg3); color: var(--muted); margin: 2px; border: 1px solid var(--border); }
+  .empty { text-align: center; padding: 56px 24px; font-family: var(--mono); color: var(--muted); font-size:16px; line-height: 2; }
   .empty-icon { font-size: 32px; margin-bottom: 12px; display: block; }
-  .bulk-progress-bar { height: 4px; background: var(--bg3); border-radius: 2px; overflow: hidden; margin-bottom: 16px; }
-  .bulk-progress-fill { height: 100%; background: var(--green); border-radius: 2px; transition: width .4s ease; box-shadow: 0 0 8px var(--green); }
-  .footer-note { text-align: center; padding: 24px; font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: 1px; border-top: 1px solid var(--border); margin-top: 40px; }
+  .bulk-progress-bar { height: 4px; background: var(--bg3); overflow: hidden; margin-bottom: 16px; }
+  .bulk-progress-fill { height: 100%; background: var(--green); transition: width .4s steps(6); }
+  .footer-note { text-align: center; padding: 24px; font-family: var(--mono); font-size:13px; color: var(--muted); letter-spacing: 1px; border-top: 1px solid var(--border); margin-top: 40px; }
 
   .lang-btn { text-decoration: none; }
-  .demo-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 12px 16px; margin-bottom: 20px; border: 1px solid rgba(255,221,87,.4); border-radius: 8px; background: rgba(255,221,87,.07); color: var(--yellow); font-family: var(--mono); font-size: 12px; }
+  .demo-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 12px 16px; margin-bottom: 20px; border: 1px solid rgba(255,221,87,.4); background: rgba(255,221,87,.07); color: var(--yellow); font-family: var(--mono); font-size:15px; }
   .demo-bar[hidden] { display: none; }
+
+  /* PIXEL ART */
+  html { font-synthesis: none; -webkit-font-smoothing: none; color-scheme: dark; scrollbar-color: var(--green2) var(--bg); }
+  .search-area, .result-box, .threat-banner, .demo-bar, .stat-card, .logo-icon { border-width: var(--u); clip-path: var(--notch); }
+  .btn, .btn-export, .lang-btn, .copy-btn, .verdict, .badge, .search-input, .bulk-textarea, .filter-select, .history-item { border-width: 2px; }
+  .btn-primary { border: 2px solid var(--green); }
+  .btn:active, .lang-btn:active, .btn-export:active, .copy-btn:active { transform: translateY(2px); }
+  :is(button, a, select):focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+  .threat-bar-bg, .risk-bar-bg, .bulk-progress-bar { height: 16px; padding: 2px; border: 2px solid var(--border); }
+  .threat-bar-fill, .risk-bar-fill, .bulk-progress-fill { mask: repeating-linear-gradient(90deg, #000 0 10px, transparent 10px 12px); }
+  /* El radar solo sale mientras no hay resultado en la pestaña activa */
+  .scene { display: none; width: 100%; height: auto; max-width: 768px; margin: 0 auto; image-rendering: pixelated; }
+  .container:has(.panel.active > [id$="Result"]:empty) .scene { display: block; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
   @media(max-width:700px){
     .info-grid{grid-template-columns:1fr}
-    .api-badges{display:none}
+    .api-badges,.kb-hint,.header-status span{display:none}
+    .search-row{flex-wrap:wrap}
+    .search-input{flex:1 1 100%;min-width:0}
+    .search-area,.result-box{padding:16px}
     header{padding:12px 16px}
     .container{padding:20px 16px}
     .threat-banner{flex-direction:column;gap:12px}
@@ -276,7 +299,7 @@
       <div style="display:flex;gap:8px;margin-top:10px;align-items:center;">
         <button class="btn btn-primary" id="bulkBtn" onclick="bulkScan()" data-i18n="btn.scan.all">SCAN ALL</button>
         <button class="btn btn-secondary" onclick="document.getElementById('bulkInput').value='';document.getElementById('bulkResult').innerHTML=''" data-i18n="btn.clr">CLR</button>
-        <span style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:8px;" data-i18n="bulk.note">Los resultados se muestran en tiempo real</span>
+        <span style="font-family:var(--mono);font-size:14px;color:var(--muted);margin-left:8px;" data-i18n="bulk.note">Los resultados se muestran en tiempo real</span>
       </div>
     </div>
     <div id="bulkResult"></div>
@@ -289,11 +312,13 @@
       <div class="history-filters">
         <select class="filter-select" id="filterType" onchange="renderHistory()"></select>
         <select class="filter-select" id="filterVerdict" onchange="renderHistory()"></select>
-        <button class="btn btn-secondary" style="font-size:11px;padding:6px 12px;" onclick="clearHistory()" data-i18n="btn.clear.all">LIMPIAR TODO</button>
+        <button class="btn btn-secondary" style="font-size:14px;padding:6px 12px;" onclick="clearHistory()" data-i18n="btn.clear.all">LIMPIAR TODO</button>
       </div>
     </div>
     <div id="historyList"></div>
   </div>
+
+  <img class="scene" src="scene.svg" alt="" width="1024" height="416">
 </div>
 
 <div class="footer-note" data-i18n="footer">SECDASH v2 · VT + ABUSEIPDB · CACHE 5MIN · DATOS SOLO INFORMATIVOS</div>
@@ -319,7 +344,9 @@ const TR = {
     'btn.clr':        'CLR',
     'btn.scan.all':   'SCAN ALL',
     'btn.clear.all':  'LIMPIAR TODO',
-    'btn.export':     '⬇ JSON',
+    'btn.export':     '⬇ JSON', 'btn.report': '⬇ INFORME',
+    'rep.title':      'Informe de análisis', 'rep.demo': 'Datos inventados del modo demo.',
+    'col.field':      'Campo', 'col.val': 'Valor', 'i.name': 'Nombre',
     'history.title':  'HISTORIAL DE ANÁLISIS',
     'ft.all':         'Todos los tipos',
     'ft.ip':          'IP', 'ft.domain': 'Dominio', 'ft.url': 'URL', 'ft.hash': 'Hash',
@@ -365,7 +392,7 @@ const TR = {
     'demo.note':      '◆ MODO DEMO — datos inventados, sin conexión a las APIs. Prueba:',
     'demo.exit':      'SALIR DE DEMO', 'demo.missing': 'No está en los datos de la demo. Usa los ejemplos de arriba.',
     'toast.copy':     'Copiado al portapapeles', 'toast.copy.err': 'Error al copiar',
-    'toast.export':   'JSON exportado correctamente',
+    'toast.export':   'Archivo descargado',
     'toast.hist.clr': 'Historial borrado',
     'toast.bulk.ok':  'Bulk scan completado',
     'toast.analyzed': 'analizada',
@@ -391,7 +418,9 @@ const TR = {
     'btn.clr':        'CLR',
     'btn.scan.all':   'SCAN ALL',
     'btn.clear.all':  'CLEAR ALL',
-    'btn.export':     '⬇ JSON',
+    'btn.export':     '⬇ JSON', 'btn.report': '⬇ REPORT',
+    'rep.title':      'Analysis report', 'rep.demo': 'Made-up data from demo mode.',
+    'col.field':      'Field', 'col.val': 'Value', 'i.name': 'Name',
     'history.title':  'ANALYSIS HISTORY',
     'ft.all':         'All types',
     'ft.ip':          'IP', 'ft.domain': 'Domain', 'ft.url': 'URL', 'ft.hash': 'Hash',
@@ -437,7 +466,7 @@ const TR = {
     'demo.note':      '◆ DEMO MODE — made-up data, no connection to the APIs. Try:',
     'demo.exit':      'EXIT DEMO', 'demo.missing': 'Not in the demo data. Use the examples above.',
     'toast.copy':     'Copied to clipboard', 'toast.copy.err': 'Copy failed',
-    'toast.export':   'JSON exported successfully',
+    'toast.export':   'File downloaded',
     'toast.hist.clr': 'History cleared',
     'toast.bulk.ok':  'Bulk scan complete',
     'toast.analyzed': 'analyzed',
@@ -550,25 +579,73 @@ async function checkHealth() {
     const r = await fetch('/health', { signal: AbortSignal.timeout(4000) });
     if (!r.ok) throw new Error();
     const d = await r.json();
-    pulse.style.background = 'var(--green)'; pulse.style.boxShadow = '0 0 6px var(--green)';
+    pulse.style.background = 'var(--green)';
     svr.textContent = '● ONLINE'; svr.className = 'badge badge-ok';
     vt.textContent  = d.services.virustotal ? '● VT' : '○ VT';
     vt.className    = d.services.virustotal ? 'badge badge-ok' : 'badge badge-err';
     abs.textContent = d.services.abuseipdb  ? '● ABUSE' : '○ ABUSE';
     abs.className   = d.services.abuseipdb  ? 'badge badge-ok' : 'badge badge-err';
   } catch {
-    pulse.style.background = 'var(--red)'; pulse.style.boxShadow = '0 0 6px var(--red)';
+    pulse.style.background = 'var(--red)';
     svr.textContent = '○ OFFLINE'; svr.className = 'badge badge-err';
   }
 }
 
 // ── EXPORT / COPY ─────────────────────────────────────
-function downloadJSON(data, filename) {
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+function downloadJSON(data, filename) { download(JSON.stringify(data, null, 2), filename, 'application/json'); }
+function download(text, filename, type) {
+  const blob = new Blob([text], { type });
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: filename });
   document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(a.href);
   toast(t('toast.export'), 'info');
 }
+
+// ── INFORME EN MARKDOWN ───────────────────────────────
+let reports = {};
+// El informe se comparte: los enlaces van desactivados y los datos ajenos no pueden meter formato ni imágenes
+const defang = s => String(s).replace(/http(?=s?:)/gi, 'hxxp').replace(/\./g, '[.]');
+const mdCode = s => '`' + String(s).replace(/[`\s]+/g, ' ').replace(/\|/g, '\\|') + '`';
+const mdText = s => String(s).replace(/\s+/g, ' ').replace(/http(?=s?:)/gi, 'hxxp').replace(/www\./gi, 'www[.]').replace(/[\\`*_[\]<>|~&!@]/g, '\\$&');
+const mdIoc  = (type, target) => mdCode(type === 'hash' ? target : defang(target));
+const mdDate = secs => secs && new Date(secs * 1000).toLocaleDateString(lang);
+const mdRow  = cells => `| ${cells.join(' | ')} |`;
+const mdTable = (head, rows) => [mdRow(head), mdRow(head.map(() => '---')), ...rows.map(mdRow)];
+
+function buildReport(rep) {
+  const out = [`# SecDash — ${t('rep.title')}`, '', new Date().toLocaleString(lang), ''];
+  if (DEMO) out.push(`> ${t('rep.demo')}`, '');
+  if (rep.items) {
+    out.push(...mdTable([t('col.ind'), t('col.type'), t('col.detail'), t('s.mal'), t('s.sus'), t('col.verd')], rep.items.map(x => [
+      mdIoc(x.type, x.target), t('ft.' + x.type), mdText(x.error || x.detail || '—'),
+      ...(x.error ? ['—', '—', t('bulk.err.row')] : [x.mal, x.sus, vLabel(x.mal, x.sus)]),
+    ])));
+    return out.join('\n') + '\n';
+  }
+  const { type, target, stats, attr = {}, results, abuse, score } = rep;
+  out.push(`- **${t('ft.' + type)}:** ${mdIoc(type, target)}`);
+  if (stats) {
+    const mal = stats.malicious || 0, sus = stats.suspicious || 0;
+    out.push(`- **${t('col.verd')}:** ${vLabel(mal, sus)}`, `- **VirusTotal:** ${mal} ${t('s.mal')} · ${sus} ${t('s.sus')} · ${(stats.undetected || 0) + (stats.harmless || 0)} ${t('s.cln')}`);
+  }
+  if (abuse) out.push(`- **AbuseIPDB:** ${abuse.abuseConfidenceScore || 0} % · ${t('i.reports')}: ${abuse.totalReports || 0}`);
+  if (score != null) out.push(`- **${t('th.score')}:** ${score} / 100`);
+  const details = [
+    [t('i.country'), attr.country || abuse?.countryCode], [t('i.asowner'), attr.as_owner], [t('i.asn'), attr.asn && `AS${attr.asn}`],
+    [t('i.net'), attr.network], [t('i.isp'), abuse?.isp], [t('i.usage'), abuse?.usageType], [t('i.tor'), abuse?.isTor && t('i.tor.yes')],
+    [t('i.reg'), attr.registrar], [t('i.created'), mdDate(attr.creation_date)], [t('i.expires'), mdDate(attr.expiration_date)],
+    [t('i.name'), attr.meaningful_name || attr.names?.[0]], [t('i.filetype'), attr.type_description], [t('i.size'), attr.size && `${(attr.size / 1024).toFixed(1)} KB`],
+    ['MD5', attr.md5], ['SHA-1', attr.sha1], ['SHA-256', attr.sha256], [t('i.firstseen'), mdDate(attr.first_submission_date)],
+    [t('sec.cats'), Object.values(attr.categories || {}).join(', ')], ['TAGS', (attr.tags || []).join(', ')],
+  ].filter(([, v]) => v);
+  if (details.length) out.push('', `## ${t('col.detail')}`, '', ...mdTable([t('col.field'), t('col.val')], details.map(([k, v]) => [k, mdText(v)])));
+  const dets = Object.entries(results || {}).filter(([, v]) => v.category === 'malicious' || v.category === 'suspicious');
+  if (dets.length) out.push('', `## ${t('sec.det')} (${dets.length})`, '', ...mdTable([t('col.eng'), t('col.res'), t('col.cat')], dets.map(([eng, v]) => [mdText(eng), mdText(v.result || '—'), mdText(v.category)])));
+  return out.join('\n') + '\n';
+}
+function downloadReport(type) {
+  download(buildReport(reports[type]), `secdash-${DEMO ? 'demo-' : ''}${type}-${new Date().toISOString().slice(0, 10)}.md`, 'text/markdown');
+}
+
 function copyText(text) {
   navigator.clipboard.writeText(text)
     .then(() => toast(t('toast.copy'), 'info'))
@@ -619,7 +696,7 @@ function renderThreatBanner(score) {
     </div>
     <div class="threat-bar-wrap">
       <div class="threat-bar-title">${label} — ${t('th.sub')}</div>
-      <div class="threat-bar-bg"><div class="threat-bar-fill" style="width:${score}%;background:${color};box-shadow:0 0 8px ${color}"></div></div>
+      <div class="threat-bar-bg"><div class="threat-bar-fill" style="width:${score}%;background:${color}"></div></div>
     </div>
   </div>`;
 }
@@ -647,20 +724,24 @@ function renderEngineTable(results, max = 25) {
   const entries = Object.entries(results || {});
   const dets    = entries.filter(([,v]) => v.category === 'malicious' || v.category === 'suspicious');
   const shown   = dets.slice(0, max);
-  if (!shown.length) return html`<p style="font-family:var(--mono);font-size:12px;color:var(--green);padding:10px 0;">${t('no.threats')}</p>`;
+  if (!shown.length) return html`<p style="font-family:var(--mono);font-size:15px;color:var(--green);padding:10px 0;">${t('no.threats')}</p>`;
   return html`<div class="table-scroll"><table class="data-table">
     <thead><tr><th>${t('col.eng')}</th><th>${t('col.res')}</th><th>${t('col.cat')}</th></tr></thead>
     <tbody>${shown.map(([eng, v]) => html`<tr>
       <td class="engine-name">${eng}</td>
       <td class="${v.category === 'malicious' ? 'det-positive' : 'det-unknown'}">${v.result || '—'}</td>
-      <td><span class="verdict ${v.category === 'malicious' ? 'malicious' : 'suspicious'}" style="font-size:10px;padding:2px 8px;">${v.category}</span></td>
+      <td><span class="verdict ${v.category === 'malicious' ? 'malicious' : 'suspicious'}" style="font-size:13px;padding:2px 8px;">${v.category}</span></td>
     </tr>`)}</tbody>
   </table></div>
-  ${dets.length > max ? html`<p style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:8px;">${t('more.det').replace('{n}', dets.length - max)}</p>` : ''}`;
+  ${dets.length > max ? html`<p style="font-family:var(--mono);font-size:14px;color:var(--muted);margin-top:8px;">${t('more.det').replace('{n}', dets.length - max)}</p>` : ''}`;
 }
 
 function exportBtn(type, file) {
   return html`<button class="btn-export" data-type="${type}" data-file="${file}" onclick="downloadJSON(rawResults[this.dataset.type],this.dataset.file)">${t('btn.export')}</button>`;
+}
+
+function mdBtn(type) {
+  return html`<button class="btn-export" data-type="${type}" onclick="downloadReport(this.dataset.type)">${t('btn.report')}</button>`;
 }
 
 // ── API ───────────────────────────────────────────────
@@ -699,6 +780,7 @@ async function analyzeIP() {
         </div>
         <div class="result-header-right">
           <span class="verdict ${vCls}">${vLabel(mal, sus)}</span>
+          ${mdBtn('ip')}
           ${exportBtn('ip', `secdash-ip-${ip}.json`)}
         </div>
       </div>
@@ -730,6 +812,7 @@ async function analyzeIP() {
         </div>
         <div class="result-header-right">
           <span class="verdict ${absCls}">${score >= 75 ? t('abs.high') : score >= 25 ? t('abs.mid') : t('abs.low')}</span>
+          ${vtData ? '' : mdBtn('ip')}
           ${exportBtn('ipAbuse', `secdash-abuse-${ip}.json`)}
         </div>
       </div>
@@ -751,8 +834,11 @@ async function analyzeIP() {
   } catch(e) { abuseHtml = html`<div class="error-box">AbuseIPDB: ${e.message}</div>`; }
 
   let bannerHtml = '';
+  const vtAttr = vtData?.data?.attributes;
+  reports.ip = { type: 'ip', target: ip, attr: vtAttr, stats: vtAttr?.last_analysis_stats, results: vtAttr?.last_analysis_results, abuse: abuseData?.data };
   if (vtData && abuseData) {
-    bannerHtml = renderThreatBanner(calcScore(vtData.data?.attributes?.last_analysis_stats||{}, abuseData.data?.abuseConfidenceScore??null));
+    reports.ip.score = calcScore(vtAttr?.last_analysis_stats||{}, abuseData.data?.abuseConfidenceScore??null);
+    bannerHtml = renderThreatBanner(reports.ip.score);
     rawResults.ip = { virustotal: vtData, abuseipdb: abuseData };
   }
 
@@ -774,6 +860,7 @@ async function analyzeDomain() {
     const vt = await apiFetch(`/virustotal/domain/${encodeURIComponent(domain)}`);
     rawResults.domain = vt;
     const attr = vt.data?.attributes || {}, stats = attr.last_analysis_stats || {};
+    reports.domain = { type: 'domain', target: domain, attr, stats, results: attr.last_analysis_results, score: calcScore(stats, null) };
     const mal = stats.malicious || 0, sus = stats.suspicious || 0, vCls = vClass(mal, sus);
     const cats = attr.categories ? Object.values(attr.categories).slice(0,6) : [];
     const tags = (attr.tags||[]).slice(0,8);
@@ -787,6 +874,7 @@ async function analyzeDomain() {
           </div>
           <div class="result-header-right">
             <span class="verdict ${vCls}">${vLabel(mal, sus)}</span>
+            ${mdBtn('domain')}
             ${exportBtn('domain', `secdash-domain-${domain}.json`)}
           </div>
         </div>
@@ -836,19 +924,21 @@ async function analyzeURL() {
     const attr = data.attributes, stats = attr.stats || {};
     const mal = stats.malicious || 0, sus = stats.suspicious || 0, vCls = vClass(mal, sus);
     rawResults.url = data;
+    reports.url = { type: 'url', target: url, stats, results: attr.results, score: calcScore(stats, null) };
     document.getElementById('urlResult').innerHTML =
       renderThreatBanner(calcScore(stats, null)) +
       html`<div class="result-box">
         <div class="result-header">
           <div class="result-header-left">
             <span class="result-title">${t('t.vt.url')}</span>
-            <span class="result-target" style="font-size:13px;max-width:70%;word-break:break-all;">
+            <span class="result-target" style="font-size:16px;max-width:70%;word-break:break-all;">
               ${url.length>80?url.slice(0,80)+'…':url}
               ${copyBtn(url)}
             </span>
           </div>
           <div class="result-header-right">
             <span class="verdict ${vCls}">${vLabel(mal, sus)}</span>
+            ${mdBtn('url')}
             ${exportBtn('url', 'secdash-url.json')}
           </div>
         </div>
@@ -878,6 +968,7 @@ async function analyzeHash() {
     const vt = await apiFetch(`/virustotal/hash/${hash}`);
     rawResults.hash = vt;
     const attr = vt.data?.attributes || {}, stats = attr.last_analysis_stats || {};
+    reports.hash = { type: 'hash', target: hash, attr, stats, results: attr.last_analysis_results, score: calcScore(stats, null) };
     const mal = stats.malicious || 0, sus = stats.suspicious || 0, vCls = vClass(mal, sus);
     const names = attr.names || [];
     const dispName = attr.meaningful_name || names[0] || '—';
@@ -893,6 +984,7 @@ async function analyzeHash() {
           </div>
           <div class="result-header-right">
             <span class="verdict ${vCls}">${vLabel(mal, sus)}</span>
+            ${mdBtn('hash')}
             ${exportBtn('hash', `secdash-hash-${hash.slice(0,8)}.json`)}
           </div>
         </div>
@@ -906,7 +998,7 @@ async function analyzeHash() {
           <div class="info-row"><span class="info-key">${t('i.lastanalysis')}</span><span class="info-val">${attr.last_analysis_date?new Date(attr.last_analysis_date*1000).toLocaleDateString(lang):'—'}</span></div>
           <div class="info-row" style="grid-column:1/-1"><span class="info-key">MD5</span><span class="info-val">${h(attr.md5)}</span></div>
           <div class="info-row" style="grid-column:1/-1"><span class="info-key">SHA-1</span><span class="info-val">${h(attr.sha1)}</span></div>
-          <div class="info-row" style="grid-column:1/-1"><span class="info-key">SHA-256</span><span class="info-val" style="font-size:11px">${h(attr.sha256)}</span></div>
+          <div class="info-row" style="grid-column:1/-1"><span class="info-key">SHA-256</span><span class="info-val" style="font-size:14px">${h(attr.sha256)}</span></div>
         </div>
         ${names.length>1?html`<div class="section-title">${t('sec.names')} (${names.length})</div><div style="margin-bottom:16px;">${names.slice(0,12).map(n=>html`<span class="tag">${n}</span>`)}</div>`:''}
         ${(attr.tags||[]).length?html`<div class="section-title">${t('sec.tags')}</div><div style="margin-bottom:16px;">${(attr.tags||[]).slice(0,10).map(tg=>html`<span class="tag">${tg}</span>`)}</div>`:''}
@@ -960,7 +1052,10 @@ async function bulkScan() {
         <span class="result-title">${t('t.bulk')}</span>
         <span class="result-target">${items.length}</span>
       </div>
-      <span id="bulkProgress" style="font-family:var(--mono);font-size:12px;color:var(--muted)">0 / ${items.length}</span>
+      <div class="result-header-right">
+        <span id="bulkProgress" style="font-family:var(--mono);font-size:15px;color:var(--muted)">0 / ${items.length}</span>
+        <span id="bulkExport"></span>
+      </div>
     </div>
     <div class="bulk-progress-bar"><div class="bulk-progress-fill" id="bulkFill" style="width:0%"></div></div>
     <div class="table-scroll"><table class="data-table" id="bulkTable">
@@ -970,6 +1065,7 @@ async function bulkScan() {
   </div>`;
   const progress = document.getElementById('bulkProgress');
   let done = 0, failed = 0;
+  const rows = [];
   for (const { type, target } of items) {
     const tr = document.createElement('tr');
     const name = html`<td style="font-family:var(--mono);word-break:break-all">${target} ${copyBtn(target)}</td><td>${t('ft.' + type)}</td>`;
@@ -982,13 +1078,15 @@ async function bulkScan() {
         return bulkFetch(type, target);
       });
       const mal = stats.malicious||0, sus = stats.suspicious||0, cls = vClass(mal,sus);
+      rows.push({ type, target, detail, mal, sus });
       tr.innerHTML = html`${name}
-        <td style="font-size:11px;color:var(--muted)">${detail||'—'}</td>
+        <td style="font-size:14px;color:var(--muted)">${detail||'—'}</td>
         <td class="${mal>0?'det-positive':'det-clean'}">${mal}</td>
         <td class="${sus>0?'det-unknown':'det-clean'}">${sus}</td>
-        <td><span class="verdict ${cls}" style="font-size:10px;padding:2px 10px;">${vLabel(mal,sus)}</span></td>`;
+        <td><span class="verdict ${cls}" style="font-size:13px;padding:2px 10px;">${vLabel(mal,sus)}</span></td>`;
     } catch(e) {
       failed++;
+      rows.push({ type, target, error: e.message });
       tr.innerHTML = html`${name}<td colspan="4" style="color:var(--red);font-family:var(--mono)">${t('bulk.err.row')}: ${e.message}</td>`;
     }
     document.getElementById('bulkBody').appendChild(tr);
@@ -998,6 +1096,8 @@ async function bulkScan() {
     if (done < items.length) await sleep(DEMO ? 150 : 1200);
   }
   document.getElementById('bulkBtn').disabled = false;
+  reports.bulk = { items: rows };
+  document.getElementById('bulkExport').innerHTML = mdBtn('bulk');
   toast(`${t('toast.bulk.ok')} — ${done - failed} / ${items.length}`, failed ? 'warn' : 'success');
 }
 
@@ -1017,7 +1117,7 @@ function renderHistory() {
     <div class="history-item" data-type="${h.type}" data-target="${h.target}" onclick="loadFromHistory(this.dataset.type,this.dataset.target)">
       <span class="history-type">${h.type}</span>
       <span class="history-target">${h.target}</span>
-      <span class="verdict ${h.verdict}" style="font-size:10px;padding:2px 10px;">${h.verdict.toUpperCase()}</span>
+      <span class="verdict ${h.verdict}" style="font-size:13px;padding:2px 10px;">${h.verdict.toUpperCase()}</span>
       <span class="history-time">${new Date(h.time).toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit'})}</span>
     </div>`).join('');
 }

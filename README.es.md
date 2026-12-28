@@ -53,6 +53,8 @@ SecDash es una herramienta de threat intelligence que actúa como proxy seguro h
 - **Bilingüe ES / EN** ★ — Empieza en el idioma del navegador, con un botón en el header que se recuerda en localStorage; los errores del servidor también se traducen
 - **Health check en vivo** ★ — Los badges del header (`ONLINE · VT · ABUSE`) consultan `/health` cada 30 s
 - **Toasts** ★ — Notificaciones emergentes en la esquina superior derecha para cada acción
+- **Informe en Markdown** ★ — De un análisis o del bloque entero, listo para un ticket: los enlaces van desactivados (`hxxps://malo[.]com`)
+- **Pixel art** — Tipografías pixel servidas en local, sin pedir nada a Google Fonts
 - **Export JSON** ★ — Descarga los datos crudos de cualquier resultado
 - **Copiar al portapapeles** ★ — Botón ⎘ en IPs, dominios, URLs y todos los hashes
 - **Atajos de teclado** ★ — `Ctrl+1…6` para cambiar de tab, `Enter` para escanear
@@ -223,7 +225,9 @@ Todas las rutas de consulta (ip, domain, hash, abuseipdb) tienen **cache in-memo
 secdash/
 ├── public/
 │   ├── index.html          # Frontend completo (i18n ES/EN, 6 tabs)
-│   └── demo.js             # Datos inventados del modo demo  ★
+│   ├── demo.js             # Datos inventados del modo demo  ★
+│   ├── scene.svg           # Radar de la pantalla de inicio
+│   └── fonts/              # VT323 y PC Sec Head, con sus licencias OFL
 ├── src/
 │   ├── index.js            # Servidor Express + static serving
 │   ├── clients/
@@ -237,7 +241,7 @@ secdash/
 │       └── i18n.js         # Errores en español o inglés
 ├── test/
 │   ├── api.test.js         # Tests de la API (node:test)
-│   └── ui.test.js          # Tests de la interfaz: XSS, bulk y demo
+│   └── ui.test.js          # Tests de la interfaz: XSS, bulk, demo e informe
 ├── .env                    # API keys (no incluir en git)
 ├── .env.example            # Plantilla de variables de entorno
 ├── .gitignore

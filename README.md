@@ -53,6 +53,8 @@ SecDash is a threat intelligence tool that acts as a secure proxy to the VirusTo
 - **Bilingual EN / ES** ★ — Starts in the browser's language, with a toggle in the header remembered in localStorage; server errors are translated too
 - **Live health check** ★ — The header badges (`ONLINE · VT · ABUSE`) query `/health` every 30 s
 - **Toasts** ★ — Pop-up notifications in the top right corner for every action
+- **Markdown report** ★ — For one analysis or the whole bulk scan, ready for a ticket: links are defanged (`hxxps://bad[.]com`)
+- **Pixel art** — Pixel fonts served locally, with no requests to Google Fonts
 - **JSON export** ★ — Downloads the raw data of any result
 - **Copy to clipboard** ★ — ⎘ button on IPs, domains, URLs and every hash
 - **Keyboard shortcuts** ★ — `Ctrl+1…6` to switch tabs, `Enter` to scan
@@ -223,7 +225,9 @@ All lookup routes (ip, domain, hash, abuseipdb) have a **5-minute in-memory cach
 secdash/
 ├── public/
 │   ├── index.html          # Whole frontend (EN/ES i18n, 6 tabs)
-│   └── demo.js             # Made-up data for demo mode  ★
+│   ├── demo.js             # Made-up data for demo mode  ★
+│   ├── scene.svg           # Radar on the start screen
+│   └── fonts/              # VT323 and PC Sec Head, with their OFL licenses
 ├── src/
 │   ├── index.js            # Express server + static files
 │   ├── clients/
@@ -237,7 +241,7 @@ secdash/
 │       └── i18n.js         # Errors in English or Spanish
 ├── test/
 │   ├── api.test.js         # API tests (node:test)
-│   └── ui.test.js          # Interface tests: XSS, bulk and demo
+│   └── ui.test.js          # Interface tests: XSS, bulk, demo and report
 ├── .env                    # API keys (do not add to git)
 ├── .env.example            # Environment variables template
 ├── .gitignore
