@@ -21,7 +21,7 @@
 
 > Las funciones marcadas con ★ son extras destacadas.
 
-[🐛 Reportar Bug](https://github.com/pablo7843/secdash/issues)
+[▶ Probar la demo](https://pablo7843.github.io/SecDash/) · [🐛 Reportar Bug](https://github.com/pablo7843/secdash/issues)
 
 </div>
 

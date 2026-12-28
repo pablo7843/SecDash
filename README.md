@@ -21,7 +21,7 @@
 
 > Features marked with ★ are highlighted extras.
 
-[🐛 Report a bug](https://github.com/pablo7843/secdash/issues)
+[▶ Try the demo](https://pablo7843.github.io/SecDash/) · [🐛 Report a bug](https://github.com/pablo7843/secdash/issues)
 
 </div>
 

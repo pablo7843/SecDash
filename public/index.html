@@ -168,7 +168,7 @@
 
   .lang-btn { text-decoration: none; }
   .demo-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 12px 16px; margin-bottom: 20px; border: 1px solid rgba(255,221,87,.4); background: rgba(255,221,87,.07); color: var(--yellow); font-family: var(--mono); font-size:15px; }
-  .demo-bar[hidden] { display: none; }
+  [hidden] { display: none; }
 
   /* PIXEL ART */
   html { font-synthesis: none; -webkit-font-smoothing: none; color-scheme: dark; scrollbar-color: var(--green2) var(--bg); }
@@ -512,6 +512,7 @@ function applyTranslations() {
   if (DEMO) {
     document.getElementById('demoLink').textContent = t('demo.exit');
     document.getElementById('demoLink').href = location.pathname;
+    document.getElementById('demoLink').hidden = DEMO_ONLY;
     document.getElementById('demoBar').hidden = false;
     document.getElementById('demoBar').innerHTML = html`<span>${t('demo.note')}</span>${DEMO_EXAMPLES.map(([type, target]) =>
       html`<button class="lang-btn" data-type="${type}" data-target="${target}" onclick="runExample(this.dataset.type,this.dataset.target)">${type.toUpperCase()}</button>`)}`;

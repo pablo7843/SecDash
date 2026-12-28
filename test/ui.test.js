@@ -8,7 +8,7 @@ const pub  = `${__dirname}/../public/`;
 const page = readFileSync(`${pub}index.html`, 'utf8');
 const EVIL = `x');alert(1);//"><img src=x onerror=alert(1)>`;
 
-function load({ reply = () => ({}), search = '' } = {}) {
+function load({ reply = () => ({}), search = '', hostname = 'localhost' } = {}) {
   const els = {}, store = {};
   const el = () => ({
     value: '', innerHTML: '', textContent: '', style: {}, dataset: {}, rows: [],
@@ -21,7 +21,7 @@ function load({ reply = () => ({}), search = '' } = {}) {
       getElementById: (id) => (els[id] ??= el()),
     },
     localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; }, removeItem: (k) => { delete store[k]; } },
-    navigator: { language: 'es' }, location: { search, pathname: '/' },
+    navigator: { language: 'es' }, location: { search, hostname, pathname: '/' },
     requestAnimationFrame() {}, setInterval() {}, setTimeout: (fn) => { setImmediate(fn); },
     AbortSignal, URLSearchParams, console,
     fetch: async (url, opts) => {
@@ -125,6 +125,12 @@ test('si fallan las dos APIs, la IP no consta como limpia', async () => {
   await ctx.analyzeIP();
   assert.equal(store.secdash_history, undefined);
   assert.ok(!els.toasts.rows.some((el) => el.textContent.includes('LIMPIO')));
+});
+
+test('demo: en GitHub Pages está siempre activa y sin salida', () => {
+  const pages = load({ hostname: 'pablo7843.github.io' });
+  assert.ok(vm.runInContext('DEMO', pages.ctx) && pages.els.demoLink.hidden);
+  assert.ok(!vm.runInContext('DEMO', load().ctx));
 });
 
 test('demo: todos los ejemplos responden sin red ni tocar el historial', async () => {

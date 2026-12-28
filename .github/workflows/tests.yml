@@ -17,3 +17,15 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: docker build -t secdash .
+  # La demo (public/) se publica en GitHub Pages desde la rama gh-pages
+  demo:
+    needs: tests
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: git push -f origin "$(git subtree split --prefix public)":refs/heads/gh-pages
