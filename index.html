@@ -684,7 +684,9 @@ function calcScore(vtStats, abuseScore) {
   const mal = vtStats.malicious || 0, sus = vtStats.suspicious || 0;
   const tot = mal + sus + (vtStats.undetected || 0) + (vtStats.harmless || 0) + (vtStats.timeout || 0);
   const vtPct = tot > 0 ? ((mal + sus * 0.5) / tot) * 100 : 0;
-  return Math.round(Math.min(100, abuseScore == null ? vtPct : (vtPct + abuseScore) / 2));
+  const score = Math.round(Math.min(100, abuseScore == null ? vtPct : (vtPct + abuseScore) / 2));
+  // Pocos motores bastan para el veredicto: si algo es malicioso o sospechoso, nunca «bajo riesgo»
+  return mal || sus || abuseScore >= 25 ? Math.max(40, score) : score;
 }
 
 function renderThreatBanner(score) {
@@ -803,6 +805,7 @@ async function analyzeIP() {
     const abuse = await apiFetch(`/abuseipdb/check/${encodeURIComponent(ip)}`);
     abuseData = abuse; rawResults.ipAbuse = abuse;
     const d = abuse.data || {}, score = d.abuseConfidenceScore || 0;
+    const absColor = riskColor(score >= 25 ? Math.max(40, score) : score);
     const absCls = score >= 75 ? 'malicious' : score >= 25 ? 'suspicious' : 'clean';
     if (vCls === 'unknown') vCls = absCls;
     abuseHtml = html`<div class="result-box">
@@ -818,8 +821,8 @@ async function analyzeIP() {
         </div>
       </div>
       <div class="risk-bar-wrap">
-        <div class="risk-bar-label"><span>${t('abs.score')}</span><span style="color:${riskColor(score)};font-weight:700">${score}%</span></div>
-        <div class="risk-bar-bg"><div class="risk-bar-fill" style="width:${score}%;background:${riskColor(score)}"></div></div>
+        <div class="risk-bar-label"><span>${t('abs.score')}</span><span style="color:${absColor};font-weight:700">${score}%</span></div>
+        <div class="risk-bar-bg"><div class="risk-bar-fill" style="width:${score}%;background:${absColor}"></div></div>
       </div>
       <div class="info-grid">
         <div class="info-row"><span class="info-key">${t('i.country')}</span><span class="info-val">${d.countryCode||'—'}</span></div>
