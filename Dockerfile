@@ -1,13 +1,13 @@
 # ── BUILD STAGE ───────────────────────────────────────
-FROM node:20-alpine AS builder
+FROM node:24-alpine AS builder
 
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm ci --only=production
+RUN npm ci --omit=dev
 
 # ── RUNTIME STAGE ─────────────────────────────────────
-FROM node:20-alpine
+FROM node:24-alpine
 
 # Usuario no-root por seguridad
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup

@@ -40,7 +40,8 @@ SecDash is a threat intelligence tool that acts as a secure proxy to the VirusTo
 - **Domain** — Registrar, WHOIS dates, categories, tags, reputation and detections per engine
 - **URL** — Submission and real-time polling of results from VirusTotal
 - **File hash** ★ — File analysis by MD5, SHA-1 or SHA-256: type, magic bytes, size, every hash with a copy button, first seen, detected names
-- **Bulk IP scan** ★ — Scans up to 10 IPs at once; live results table with a progress bar
+- **Bulk scan** ★ — Paste up to 10 mixed IPs, domains, URLs and hashes: it detects each type, understands `hxxps://bad[.]com` and, when the API limit is hit, waits a minute and retries
+- **Demo mode** ★ — `DEMO` button (or `?demo` in the URL): made-up data to try everything with no keys and no network
 
 ### Intelligence
 - **Combined Threat Score** ★ — A 0-100 score that combines VirusTotal and AbuseIPDB in a single visual indicator with an animated bar and color code (green / yellow / red)
@@ -56,6 +57,7 @@ SecDash is a threat intelligence tool that acts as a secure proxy to the VirusTo
 - **Copy to clipboard** ★ — ⎘ button on IPs, domains, URLs and every hash
 - **Keyboard shortcuts** ★ — `Ctrl+1…6` to switch tabs, `Enter` to scan
 - **History filters** ★ — By type (IP / Domain / URL / Hash) and verdict
+- **Escaped third-party data** — File names, WHOIS and engine results are never interpreted as HTML; tests check it
 - **Rate limiting** — 60 requests / 15 min per IP to protect the API quotas
 - **In-memory cache** ★ — 5-minute TTL on the lookup routes; avoids redundant API requests
 
@@ -65,7 +67,7 @@ SecDash is a threat intelligence tool that acts as a secure proxy to the VirusTo
 
 | Layer | Technology |
 |-------|-----------|
-| **Backend** | Node.js 20 + Express |
+| **Backend** | Node.js 24 + Express |
 | **HTTP client** | Axios |
 | **Security** | express-rate-limit · CORS · non-root user in Docker |
 | **Cache** | In-memory Map with TTL (no extra dependencies) |
@@ -106,7 +108,7 @@ Browser → http://localhost:3000
 ## 🚀 Quick start
 
 ### Requirements
-- Node.js 18+ **or** Docker
+- Node.js 22+ **or** Docker
 - Free API keys from [VirusTotal](https://www.virustotal.com/gui/join-us) and [AbuseIPDB](https://www.abuseipdb.com/register)
 
 ```bash
@@ -220,7 +222,8 @@ All lookup routes (ip, domain, hash, abuseipdb) have a **5-minute in-memory cach
 ```
 secdash/
 ├── public/
-│   └── index.html          # Whole frontend (EN/ES i18n, 6 tabs)
+│   ├── index.html          # Whole frontend (EN/ES i18n, 6 tabs)
+│   └── demo.js             # Made-up data for demo mode  ★
 ├── src/
 │   ├── index.js            # Express server + static files
 │   ├── clients/
@@ -233,7 +236,8 @@ secdash/
 │       ├── cache.js        # In-memory cache with TTL  ★
 │       └── i18n.js         # Errors in English or Spanish
 ├── test/
-│   └── api.test.js         # API tests (node:test)
+│   ├── api.test.js         # API tests (node:test)
+│   └── ui.test.js          # Interface tests: XSS, bulk and demo
 ├── .env                    # API keys (do not add to git)
 ├── .env.example            # Environment variables template
 ├── .gitignore

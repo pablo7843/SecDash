@@ -40,7 +40,8 @@ SecDash es una herramienta de threat intelligence que actúa como proxy seguro h
 - **Dominio** — Registrador, fechas WHOIS, categorías, tags, reputación y detecciones por motor
 - **URL** — Envío y polling de resultados en tiempo real contra VirusTotal
 - **Hash de archivo** ★ — Análisis de ficheros por MD5, SHA-1 o SHA-256: tipo, magic bytes, tamaño, todos los hashes con botón copiar, primera vez visto, nombres detectados
-- **Bulk IP scan** ★ — Escanea hasta 10 IPs a la vez; tabla de resultados en tiempo real con barra de progreso
+- **Análisis en bloque** ★ — Pega hasta 10 IPs, dominios, URLs y hashes mezclados: detecta el tipo de cada uno, entiende `hxxps://malo[.]com` y, si salta el límite de la API, espera un minuto y reintenta
+- **Modo demo** ★ — Botón `DEMO` (o `?demo` en la URL): datos inventados para probarlo todo sin claves ni red
 
 ### Inteligencia
 - **Combined Threat Score** ★ — Puntuación 0-100 que combina VirusTotal y AbuseIPDB en un único indicador visual con barra animada y código de color (verde / amarillo / rojo)
@@ -56,6 +57,7 @@ SecDash es una herramienta de threat intelligence que actúa como proxy seguro h
 - **Copiar al portapapeles** ★ — Botón ⎘ en IPs, dominios, URLs y todos los hashes
 - **Atajos de teclado** ★ — `Ctrl+1…6` para cambiar de tab, `Enter` para escanear
 - **Filtros de historial** ★ — Por tipo (IP / Dominio / URL / Hash) y veredicto
+- **Datos ajenos escapados** — Nombres de fichero, WHOIS y resultados de motores nunca se interpretan como HTML; hay tests que lo comprueban
 - **Rate limiting** — 60 req / 15 min por IP para proteger los límites de las APIs
 - **Cache in-memory** ★ — TTL de 5 min en todas las rutas; evita peticiones redundantes a las APIs
 
@@ -65,7 +67,7 @@ SecDash es una herramienta de threat intelligence que actúa como proxy seguro h
 
 | Capa | Tecnología |
 |------|-----------|
-| **Backend** | Node.js 20 + Express |
+| **Backend** | Node.js 24 + Express |
 | **HTTP Client** | Axios |
 | **Seguridad** | express-rate-limit · CORS · usuario no-root en Docker |
 | **Cache** | In-memory Map con TTL (sin dependencias extra) |
@@ -106,7 +108,7 @@ Browser → http://localhost:3000
 ## 🚀 Inicio rápido
 
 ### Prerrequisitos
-- Node.js 18+ **o** Docker
+- Node.js 22+ **o** Docker
 - API keys gratuitas de [VirusTotal](https://www.virustotal.com/gui/join-us) y [AbuseIPDB](https://www.abuseipdb.com/register)
 
 ```bash
@@ -220,7 +222,8 @@ Todas las rutas de consulta (ip, domain, hash, abuseipdb) tienen **cache in-memo
 ```
 secdash/
 ├── public/
-│   └── index.html          # Frontend completo (i18n ES/EN, 6 tabs)
+│   ├── index.html          # Frontend completo (i18n ES/EN, 6 tabs)
+│   └── demo.js             # Datos inventados del modo demo  ★
 ├── src/
 │   ├── index.js            # Servidor Express + static serving
 │   ├── clients/
@@ -233,7 +236,8 @@ secdash/
 │       ├── cache.js        # Cache in-memory con TTL  ★
 │       └── i18n.js         # Errores en español o inglés
 ├── test/
-│   └── api.test.js         # Tests de la API (node:test)
+│   ├── api.test.js         # Tests de la API (node:test)
+│   └── ui.test.js          # Tests de la interfaz: XSS, bulk y demo
 ├── .env                    # API keys (no incluir en git)
 ├── .env.example            # Plantilla de variables de entorno
 ├── .gitignore
