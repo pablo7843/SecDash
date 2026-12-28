@@ -1,6 +1,7 @@
 // Modo demo (?demo): respuestas inventadas con la forma de las APIs reales, sin claves ni red.
 // IPs y dominios reservados para documentación (RFC 5737 y RFC 2606); el hash es el del fichero de prueba EICAR.
-const DEMO = new URLSearchParams(location.search).has('demo');
+const DEMO_ONLY = location.hostname.endsWith('.github.io'); // en GitHub Pages no hay servidor: siempre demo
+const DEMO = DEMO_ONLY || new URLSearchParams(location.search).has('demo');
 
 const DEMO_DATA = (() => {
   const day = 86400, now = Math.floor(Date.now() / 1000);
